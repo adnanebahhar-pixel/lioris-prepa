@@ -128,10 +128,14 @@ details { border-bottom:1px solid var(--filet); } details summary { list-style:n
 .gros { font:800 clamp(56px, 9vw, 96px)/.95 var(--titre); letter-spacing:-.05em; margin:0 0 8px; } .gros small { font-size:.4em; letter-spacing:-.02em; color:var(--gris); }
 .note-rouge { font:400 34px/36px var(--prof); color:var(--rouge); transform:rotate(-2deg); transform-origin:left; margin:0 0 20px; }
 .cases { display:flex; flex-wrap:wrap; gap:8px; } .cases label { position:relative; } .cases input { position:absolute; opacity:0; inset:0; width:100%; height:100%; margin:0; cursor:pointer; } .cases span { display:inline-flex; align-items:center; min-height:44px; padding:0 14px; border:1.5px solid var(--ink); border-radius:4px; background:var(--feuille); font-weight:600; font-size:16px; } .cases input:checked + span { background:var(--ink); color:#fff; } .cases input:focus-visible + span { outline:2.5px solid var(--bleu); outline-offset:3px; }
+.saisie { display:flex; flex-wrap:wrap; align-items:center; gap:10px; font:500 24px/32px var(--maths); } .saisie input[type=text] { width:150px; font:600 27px/34px var(--eleve); color:var(--stylo); padding:8px 12px; } .saisie .sci { display:inline-flex; align-items:center; gap:8px; padding-top:22px; white-space:nowrap; } .saisie .expo { display:inline-flex; gap:5px; margin-top:-44px; } .saisie .expo input[type=text] { width:74px; } .signe { width:48px; min-height:52px; border:1.5px solid var(--ink); border-radius:4px; background:var(--feuille); font:700 24px/1 var(--texte); } .signe[aria-pressed=true] { background:var(--ink); color:#fff; }
+#alerte { min-height:24px; margin:8px 0 0; color:var(--rouge); font-weight:600; }
+.pas { padding-left:24px; margin:0 0 14px; } .pas li { font-size:19px; line-height:30px; margin-bottom:4px; } sup, sub { line-height:0; }
+.tab { border-collapse:collapse; margin:0 0 20px; background:var(--feuille); font-size:17px; line-height:24px; } .tab th, .tab td { border:1px solid var(--ink); padding:9px 14px; text-align:center; } .tab th { font-weight:700; } .tab tbody th { text-align:left; } .tab td { font:600 20px/24px var(--maths); }
 .alerte { border-left:4px solid var(--rouge); padding:4px 0 4px 16px; margin:0 0 24px; }
 .etiq a, .tete a, .liste li > a, .bloc p > a { display:inline-block; padding:9px 0; }
 .imprime { display:none; }
-.temps { font-variant-numeric:tabular-nums; }
+.temps { font-variant-numeric:tabular-nums; } .barre .temps { white-space:nowrap; }
 
 @media (max-width: 860px) {
   :root { --marge:20px; --droite:18px; }
@@ -146,12 +150,13 @@ details { border-bottom:1px solid var(--filet); } details summary { list-style:n
   .enonce { font-size:21px; line-height:29px; } .choix button { grid-template-columns:38px 1fr; font-size:17px; line-height:24px; } .choix .marque { grid-column:2; } .choix .pourquoi { padding-left:44px; }
   .btn { width:100%; } .btn.court, .sur .btn { width:auto; } .actions .lien { width:100%; text-align:left; }
   .route { grid-template-columns:1fr; border-top:0; border-left:1.5px solid var(--ink); margin-left:6px; } .route li { padding:0 0 18px 22px; } .route li:before { left:-7px; top:6px; }
-  .jal { grid-template-columns:1fr; }
+  .jal { grid-template-columns:1fr; } .tab th, .tab td { padding:8px 9px; font-size:16px; } .saisie input[type=text] { width:124px; } .saisie .sci { gap:6px; } .saisie .sci input[type=text] { width:84px; padding:8px; } .saisie .expo input[type=text] { width:52px; } .signe { width:42px; }
   .cours p, .cours li { font-size:18px; line-height:29px; }
   .t-toile .t-axe { font-size:18px; } .t-toile .t-sous, .t-cran { font-size:16px; } .t-courbe .t-axe { font-size:18px; } .t-courbe .t-sous { font-size:16px; } .schema text { font-size:16px; } .schema .base { font-size:15px; }
   .liste a.rang { grid-template-columns:34px 1fr; } .rang .cran { grid-column:2; }
   .glisse { display:block; margin:6px 0 0; } .t-large { overflow-x:auto; } .t-large .schema { min-width:560px; }
 }
+@media (max-width: 350px) { .tab th, .tab td { padding:7px 5px; font-size:15px; } .saisie { font-size:19px; } .saisie .sci { gap:3px; } .saisie .sci input[type=text] { width:62px; padding:8px 6px; } .saisie .expo { gap:3px; } .saisie .expo input[type=text] { width:44px; } .signe { width:40px; } }
 @media (prefers-reduced-motion: reduce) { * { animation:none !important; transition:none !important; } }
 @media print {
   .imprime { display:block; }

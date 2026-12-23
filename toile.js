@@ -16,7 +16,7 @@
     axes.forEach(function (x, i) {
       var e = pt(i, 4), gris = !x.k, haut = e[1] < cy - 4, sommet = i === 0;
       /* nom au-dessus des sommets du haut, en dessous de ceux du bas, sans sortir du cadre */
-      var lg = x.nom.length * 4.9, lx = Math.max(lg, Math.min(400 - lg, e[0])), ly = haut ? e[1] - (sommet ? 34 : gris && !petit ? 28 : 13) : e[1] + 25;
+      var lg = x.nom.length * 4.9, lx = Math.max(lg, Math.min(400 - lg, e[0])), ly = haut ? e[1] - (sommet ? (gris && !petit ? 46 : 34) : gris && !petit ? 28 : 13) : e[1] + 25;
       s += '<line x1="' + cx + '" y1="' + cy + '" x2="' + e[0].toFixed(1) + '" y2="' + e[1].toFixed(1) + '" stroke="#D5DBEC" stroke-width="1.3"' + (gris ? ' stroke-dasharray="3 5"' : '') + '/>';
       s += '<text x="' + lx.toFixed(1) + '" y="' + ly.toFixed(1) + '" text-anchor="middle" class="t-axe' + (gris ? ' gris' : '') + '">' + h(x.nom) + '</text>';
       if (gris && !petit) s += '<text x="' + Math.max(44, Math.min(356, lx)).toFixed(1) + '" y="' + (ly + 16).toFixed(1) + '" text-anchor="middle" class="t-sous">pas encore vu</text>';
