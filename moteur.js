@@ -187,16 +187,24 @@
   function melange(t, r) { t = t.slice(); r = r || Math.random; for (var i = t.length - 1; i > 0; i--) { var k = Math.floor(r() * (i + 1)), x = t[i]; t[i] = t[k]; t[k] = x; } return t; }
   function poids(e, id) { var s = e.q[id]; return !s ? 1 : s.der === 0 ? 0 : 2 + Math.min(s.n, 9) / 10; }
   function pioche(e, liste, n, r) { return melange(liste, r).sort(function (a, b) { var A = poids(e, a.id), B = poids(e, b.id); return A - B || ((e.q[a.id] || {}).d || '') .localeCompare((e.q[b.id] || {}).d || ''); }).slice(0, n).map(function (q) { return q.id; }); }
-  function questionsRevision(e, c, r, j) { var l = j && longue(e, c.id, j); return melange(pioche(e, c.q, l ? 6 : 4, r), r).concat(pioche(e, c.m, l ? 4 : 2, r)); }
-  function questionsCours(e, c, r) { return pioche(e, c.q, 4, r); }
+  /* Questions en réserve : jamais vues avant la révision du premier mois. Réussir une question neuve prouve plus que reconnaître une ancienne.
+     Elles ne sortent que si le chapitre est resté fermé assez longtemps pour que la preuve compte. */
+  function sorties(e, L) { return L.filter(function (q) { return !q.r || e.q[q.id]; }); }
+  function neuves(e, L) { return L.filter(function (q) { return q.r && !e.q[q.id]; }); }
+  function questionsRevision(e, c, r, j) {
+    var l = j && longue(e, c.id, j), h = l && e.chap[c.id].h, ouvre = l && ecart(h[h.length - 1].d, j) >= R.excellenceEcart;
+    function prend(L, n) { var a = ouvre ? pioche(e, neuves(e, L), n, r) : []; return a.concat(pioche(e, sorties(e, L), n - a.length, r)); }
+    return melange(prend(c.q, l ? 6 : 4), r).concat(prend(c.m, l ? 4 : 2));
+  }
+  function questionsCours(e, c, r) { return pioche(e, sorties(e, c.q), 4, r); }
   /* Points faibles : les erreurs actives d'abord, puis les chapitres aux crans les plus bas. */
   function pointsFaibles(e, C, n, r) {
     var vu = {}, o = []; urgence(e).forEach(function (k) { var id = e.err[k].id; if (!vu[id] && o.length < Math.ceil(n * 0.6)) { vu[id] = 1; o.push(id); } });
     var L = C.filter(function (c) { return e.chap[c.id] || (e.test && e.test.parChap[c.id] && e.test.parChap[c.id].vu); }).sort(function (a, b) { return cran(e, a.id) - cran(e, b.id); });
-    for (var tour = 0; o.length < n && tour < 8 && L.length; tour++) L.slice(0, 3).forEach(function (c) { if (o.length >= n) return; var x = pioche(e, c.q.concat(c.m).filter(function (q) { return !vu[q.id]; }), 1, r)[0]; if (x) { vu[x] = 1; o.push(x); } });
+    for (var tour = 0; o.length < n && tour < 8 && L.length; tour++) L.slice(0, 3).forEach(function (c) { if (o.length >= n) return; var x = pioche(e, sorties(e, c.q.concat(c.m)).filter(function (q) { return !vu[q.id]; }), 1, r)[0]; if (x) { vu[x] = 1; o.push(x); } });
     return o;
   }
-  function questionsEpreuve(e, C, n, r) { var L = []; C.filter(function (c) { return e.chap[c.id]; }).forEach(function (c) { L = L.concat(c.m); }); return melange(pioche(e, L, n, r), r); }
+  function questionsEpreuve(e, C, n, r) { var L = []; C.filter(function (c) { return e.chap[c.id]; }).forEach(function (c) { L = L.concat(sorties(e, c.m)); }); return melange(pioche(e, L, n, r), r); }
 
   function vus(e) { return Object.keys(e.chap).length; }
   /* Un jour compte s'il y a eu un cours, une révision, une séance finie, ou cinq réponses. */
@@ -235,5 +243,5 @@
       (!n.test || (obj(n.test) && jr(n.test.d) && obj(n.test.parChap) && obj(n.test.crans)));
   }
 
-  G.M = { R: R, CRANS: CRANS, jour: jour, date: date, plus: plus, ecart: ecart, lundi: lundi, dit: dit, ditLong: ditLong, neuf: neuf, ouvre: ouvre, index: index, points: points, fautes: fautes, repond: repond, texteErreur: texteErreur, actives: actives, eteintes: eteintes, urgence: urgence, apprend: apprend, revise: revise, nomEtape: nomEtape, cran: cran, crans: crans, aConfirmer: aConfirmer, suite: suite, dues: dues, errDues: errDues, cartesDues: cartesDues, carteJugee: carteJugee, seance: seance, prochainCours: prochainCours, questionsRevision: questionsRevision, questionsCours: questionsCours, pointsFaibles: pointsFaibles, questionsEpreuve: questionsEpreuve, melange: melange, vus: vus, semaine: semaine, semainesTenues: semainesTenues, jalons: jalons, noteToile: noteToile, toileAvant: toileAvant, travaille: travaille, hist: hist, objectif: objectif, nbQuestions: nbQuestions, valide: valide };
+  G.M = { R: R, CRANS: CRANS, jour: jour, date: date, plus: plus, ecart: ecart, lundi: lundi, dit: dit, ditLong: ditLong, neuf: neuf, ouvre: ouvre, index: index, points: points, fautes: fautes, repond: repond, texteErreur: texteErreur, actives: actives, eteintes: eteintes, urgence: urgence, apprend: apprend, revise: revise, nomEtape: nomEtape, cran: cran, crans: crans, aConfirmer: aConfirmer, suite: suite, dues: dues, errDues: errDues, cartesDues: cartesDues, carteJugee: carteJugee, seance: seance, prochainCours: prochainCours, questionsRevision: questionsRevision, questionsCours: questionsCours, pointsFaibles: pointsFaibles, questionsEpreuve: questionsEpreuve, melange: melange, vus: vus, semaine: semaine, semainesTenues: semainesTenues, jalons: jalons, noteToile: noteToile, toileAvant: toileAvant, travaille: travaille, hist: hist, objectif: objectif, nbQuestions: nbQuestions, valide: valide, sorties: sorties };
 })(typeof window !== 'undefined' ? window : globalThis);
