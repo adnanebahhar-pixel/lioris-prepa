@@ -17,9 +17,10 @@
     minParQuestion: 1, minCours: 12, minCarte: 0.5           // durées estimées (départ)
   };
   /* Les matières, dans l'ordre où l'app les propose. Un chapitre sans matière appartient à la première. */
-  var MATIERES = [{ id: 'cellule', nom: 'La cellule', de: 'de la cellule' }, { id: 'corps', nom: 'Le corps humain', de: 'du corps humain' }];
+  /* direct : matière de première année, neuve pour elle. Pas de test de départ, et les chapitres restent dans l'ordre, car chacun prépare le suivant. */
+  var MATIERES = [{ id: 'cellule', nom: 'La cellule', de: 'de la cellule', a: 'à la cellule' }, { id: 'corps', nom: 'Le corps humain', de: 'du corps humain', a: 'au corps humain' }, { id: 'biochimie', nom: 'La biochimie', de: 'de la biochimie', a: 'à la biochimie', direct: true }];
   function mat(c) { return c.mat || 'cellule'; }
-  function matieres(C) { return MATIERES.map(function (m) { return { id: m.id, nom: m.nom, de: m.de, C: C.filter(function (c) { return mat(c) === m.id; }) }; }).filter(function (m) { return m.C.length; }); }
+  function matieres(C) { return MATIERES.map(function (m) { return { id: m.id, nom: m.nom, de: m.de, a: m.a, direct: !!m.direct, C: C.filter(function (c) { return mat(c) === m.id; }) }; }).filter(function (m) { return m.C.length; }); }
   function rangMat(c) { for (var i = 0; i < MATIERES.length; i++) if (MATIERES[i].id === mat(c)) return i; return MATIERES.length; }
   function testee(e, m) { return !!e.test && m.C.some(function (c) { return !!e.test.parChap[c.id]; }); }
   function commencee(e, m) { return m.C.some(function (c) { return !!e.chap[c.id]; }); }
