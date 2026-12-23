@@ -1,0 +1,2 @@
+{ "name": "Lioris, prépa médecine", "short_name": "Lioris", "lang": "fr", "start_url": "./index.html", "scope": "./", "display": "standalone", "background_color": "#FDFCF7", "theme_color": "#FDFCF7",
+  "icons": [ { "src": "icones/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }, { "src": "icones/icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }, { "src": "icones/favicon.svg", "sizes": "any", "type": "image/svg+xml" } ] }
