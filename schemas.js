@@ -11,6 +11,7 @@
   function chr(x, y, n, c, t) { t = t || 17; return n === 1 ? L(x, y - t, x, y + t, c, 6) + '<circle cx="' + x + '" cy="' + y + '" r="3.4" fill="#fff" stroke="' + c + '" stroke-width="2"/>' : '<path d="M' + (x - 7) + ' ' + (y - t) + 'Q' + (x + 4) + ' ' + y + ' ' + (x - 7) + ' ' + (y + t) + 'M' + (x + 7) + ' ' + (y - t) + 'Q' + (x - 4) + ' ' + y + ' ' + (x + 7) + ' ' + (y + t) + '" fill="none" stroke="' + c + '" stroke-width="6" stroke-linecap="round"/><circle cx="' + x + '" cy="' + y + '" r="3.4" fill="#fff" stroke="' + c + '" stroke-width="2"/>'; }
   function cel(x, y, r) { return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="#FFFEF9" stroke="' + I + '" stroke-width="2"/>'; }
 
+  G.SCH = { T: T, L: L, fl: fl, svg: svg, I: I, B: B, R: R, F: F, V: V };
   G.SCHEMAS = {
     cellule: { t: 'Une cellule animale', s: svg(350, 'Schéma d’une cellule animale avec sa membrane, son noyau, ses mitochondries, le réticulum endoplasmique, l’appareil de Golgi et les ribosomes.',
       '<path d="M320 28C420 20 492 80 494 168C496 262 424 322 318 322C214 322 146 260 148 172C150 86 226 34 320 28Z" fill="#F4F6FC" stroke="' + I + '" stroke-width="3"/>' +

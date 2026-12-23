@@ -7,15 +7,28 @@
     noms: ['J1', 'J3', 'J7', 'J15', 'J30'],
     entretien: 30,                 // après J30 : une révision par mois (départ)
     seuilHaut: 80, seuilBas: 50,   // (départ)
-    plafond: 10,                   // révisions par jour (départ)
+    plafond: 10, plafondQ: 40,     // par jour : dix révisions, et quarante questions de révision (départ)
     parRevision: 6, parLongue: 10, // 4 simples et 2 au format concours ; un mois après le cours : 6 et 4 (départ)
     solideJours: 7, excellenceJours: 30, seuilExcellence: 90, seuilConcours: 80, // (départ)
     solideEcart: 2, excellenceEcart: 7, // jours sans revoir le chapitre avant une preuve qui compte (départ)
     erreursParJour: 6, cartesParJour: 8,                     // (départ)
     pauseReprise: 3,               // jours sans travail avant la séance de reprise (départ)
-    epreuveN: 10, epreuveMin: 12,   // épreuve courte (départ)
+    epreuveN: 10, epreuveMin: 12, coursAttend: 3,   // épreuve courte (départ)
     minParQuestion: 1, minCours: 12, minCarte: 0.5           // durées estimées (départ)
   };
+  /* Les matières, dans l'ordre où l'app les propose. Un chapitre sans matière appartient à la première. */
+  var MATIERES = [{ id: 'cellule', nom: 'La cellule', de: 'de la cellule' }, { id: 'corps', nom: 'Le corps humain', de: 'du corps humain' }];
+  function mat(c) { return c.mat || 'cellule'; }
+  function matieres(C) { return MATIERES.map(function (m) { return { id: m.id, nom: m.nom, de: m.de, C: C.filter(function (c) { return mat(c) === m.id; }) }; }).filter(function (m) { return m.C.length; }); }
+  function rangMat(c) { for (var i = 0; i < MATIERES.length; i++) if (MATIERES[i].id === mat(c)) return i; return MATIERES.length; }
+  function testee(e, m) { return !!e.test && m.C.some(function (c) { return !!e.test.parChap[c.id]; }); }
+  function commencee(e, m) { return m.C.some(function (c) { return !!e.chap[c.id]; }); }
+  /* Range les résultats d'un test de départ. Chaque matière a le sien, passé à sa date : on ajoute sans toucher aux autres. */
+  function noteTest(e, P, j) {
+    var t = e.test = e.test || { d: j, parChap: {}, crans: {} };
+    Object.keys(P).forEach(function (id) { var p = P[id]; p.vu = p.n >= 2; p.d = j; t.parChap[id] = p; t.crans[id] = !p.vu ? 0 : p.ok >= 2 ? 2 : 1; });
+    return t;
+  }
   var CRANS = ['pas encore vu', 'à reprendre', 'fragile', 'solide', 'niveau d’excellence'];
 
   function jour(d) { d = d || new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
@@ -156,7 +169,9 @@
     /* Une séance par jour. Finie, c'est fini : le reste attend demain. */
     if (h.fini) return { reprise: false, blocs: [], report: D.length, fini: true };
     var revFaites = Object.keys(e.chap).filter(function (id) { var x = e.chap[id].h; return x[x.length - 1].d === j && x[x.length - 1].t === 'revision'; }).length;
-    rev = D.slice(0, Math.max(0, R.plafond - revFaites)); report = D.length - rev.length;
+    /* Le plafond en questions compte ce qui est déjà fait aujourd'hui. Il garde la séance sous une heure et quart, même quand tout revient en même temps. */
+    var reste = R.plafondQ - Object.keys(e.chap).reduce(function (t, id) { var x = e.chap[id].h, p = x[x.length - 1]; return t + (p.d === j && p.t === 'revision' ? nbQuestions(e, id, j) : 0); }, 0);
+    rev = D.slice(0, Math.max(0, R.plafond - revFaites)).filter(function (c) { var n = nbQuestions(e, c.id, j); if (reste < n) { reste = 0; return false; } reste -= n; return true; }); report = D.length - rev.length;
     /* Reprise : seulement si du travail attendait. Un creux normal du calendrier n'est pas un arrêt. */
     var attend = D.some(function (c) { return ecart(e.chap[c.id].proch, j) >= R.pauseReprise; });
     if (pause >= R.pauseReprise && !faitAuj && attend) {
@@ -168,19 +183,24 @@
     var ca = cartesDues(e, C, j).slice(0, Math.max(0, R.cartesParJour - (h.k || 0))); if (ca.length) L.push({ t: 'cartes', ids: ca, min: Math.max(1, Math.round(ca.length * R.minCarte)) });
     /* Un cours nouveau par jour, seulement si les révisions laissent de la place (départ). */
     var nouv = prochainCours(e, C), dejaCours = C.some(function (c) { return e.chap[c.id] && e.chap[c.id].vu === j; });
-    if (nouv && !dejaCours && rev.length + revFaites <= 2) L.push({ t: 'cours', id: nouv.id, min: R.minCours });
-    /* Une épreuve courte par semaine, dès trois chapitres vus, un jour sans cours nouveau (départ). */
-    var de = e.epreuves.length ? e.epreuves[e.epreuves.length - 1].d : null, ep = vus(e) >= 3 && (!de || ecart(de, j) >= 7) && !nouv && rev.length + revFaites <= 2;
+    /* Une épreuve courte par semaine, dès trois chapitres vus. Ce jour-là, elle prend la place du cours nouveau (départ).
+       Garde-fou : si aucun cours n'a été appris depuis plus de trois jours, le cours passe d'abord. Une épreuve jamais faite ne doit pas bloquer la suite. */
+    var dc = C.reduce(function (m, c) { var x = e.chap[c.id]; return x && x.vu > m ? x.vu : m; }, '');
+    /* D'habitude, rien de nouveau au-delà de deux révisions. Après une semaine sans cours, ou deux sans épreuve, ils passent quand même, car les révisions sont déjà plafonnées : sinon, une période difficile bloque tout (départ). */
+    var nr = D.length + revFaites, placeC = nr <= 2 || (!!dc && ecart(dc, j) >= 7), de = e.epreuves.length ? e.epreuves[e.epreuves.length - 1].d : null;
+    var repere = de || C.reduce(function (m, c) { var x = e.chap[c.id]; return x && (!m || x.vu < m) ? x.vu : m; }, ''), placeE = nr <= 2 || (!!repere && ecart(repere, j) >= 14);
+    var ep = vus(e) >= 3 && (!de || ecart(de, j) >= 7) && !dejaCours && placeE && (!nouv || !placeC || !dc || ecart(dc, j) <= R.coursAttend);
     if (ep) L.push({ t: 'epreuve', min: R.epreuveMin });
+    else if (nouv && !dejaCours && de !== j && placeC) L.push({ t: 'cours', id: nouv.id, min: R.minCours });
     /* Journée légère : on la complète avec ses points faibles, une fois par jour. */
     var tot = L.reduce(function (a, b) { return a + b.min; }, 0);
     if (!nouv && tot < 10 && !(e.faibles === j) && vus(e) >= 2) L.push({ t: 'faibles', n: 8, min: 8 });
     return { reprise: false, blocs: L, report: report };
   }
-  /* Le premier chapitre à apprendre : le plus faible au test de départ, dans l'ordre du programme à égalité. */
+  /* Le premier chapitre à apprendre : une matière à la fois, puis le plus faible au test de départ, puis l'ordre du programme. */
   function prochainCours(e, C) {
     var L = C.filter(function (c) { return !e.chap[c.id]; }); if (!L.length) return null;
-    return L.map(function (c, i) { var k = cran(e, c.id); return { c: c, i: i, k: k === 0 ? 1.5 : k }; }).sort(function (a, b) { return a.k - b.k || a.i - b.i; })[0].c;
+    return L.map(function (c, i) { var k = cran(e, c.id); return { c: c, i: i, r: rangMat(c), k: k === 0 ? 1.5 : k }; }).sort(function (a, b) { return a.r - b.r || a.k - b.k || a.i - b.i; })[0].c;
   }
 
   /* --- choix des questions --- */
@@ -217,16 +237,18 @@
   function jalons(e, C) {
     var k = crans(e, C), sol = C.filter(function (c) { return k[c.id] >= 3 && e.chap[c.id]; }).length, exc = C.filter(function (c) { return k[c.id] === 4; }).length, et = eteintes(e).length, ep = e.epreuves, best = ep.reduce(function (m, x) { return Math.max(m, x.note); }, 0);
     var sures = eteintes(e).filter(function (x) { return e.err[x].sure; }).length, st = semainesTenues(e, '9999-12-31');
+    var X = matieres(C).map(function (m) { return [m.nom + ', base solide', 'Les ' + m.C.length + ' chapitres à « solide »', m.C.filter(function (c) { return k[c.id] >= 3 && e.chap[c.id]; }).length, m.C.length, 'm-' + m.id]; }), cel = X.shift() || ['La cellule, base solide', '', 0, 1];
+    /* Les huit premiers jalons sont enregistrés par leur rang : ne jamais changer leur ordre. Les suivants ont une clé. */
     return [
       ['Le point de départ est connu', 'Passer le test de départ', e.test ? 1 : 0, 1],
       ['Un chapitre tient une semaine', 'Amener un chapitre à « solide »', Math.min(sol, 1), 1],
       ['Dix erreurs éteintes', 'Réussir deux fois, deux jours différents, ce que tu avais raté', Math.min(et, 10), 10],
       ['Une fausse certitude corrigée', 'Éteindre une erreur dont tu étais sûre', Math.min(sures, 1), 1],
       ['Quatre semaines régulières', 'Travailler ' + objectif(e) + ' jours sur 7, quatre semaines', Math.min(st, 4), 4],
-      ['La cellule, base solide', 'Les ' + C.length + ' chapitres à « solide »', sol, C.length],
+      cel.slice(0, 4),
       ['14 sur 20 au format concours', 'Atteindre 14 à une épreuve courte', Math.min(Math.round(best * 10) / 10, 14), 14],
       ['Un chapitre tient un mois', 'Amener un chapitre au niveau d’excellence', Math.min(exc, 1), 1]
-    ].map(function (x, i) { if (x[2] >= x[3]) e.atteints[i] = 1; return { nom: x[0], quoi: x[1], a: x[2], sur: x[3], ok: !!e.atteints[i] }; });
+    ].concat(X).map(function (x, i) { var q = x[4] || i; if (x[2] >= x[3]) e.atteints[q] = 1; return { nom: x[0], quoi: x[1], a: x[2], sur: x[3], ok: !!e.atteints[q] }; });
   }
 
   /* Une copie abîmée ne doit jamais vider l'écran : on vérifie tout avant de la charger. */
@@ -243,5 +265,5 @@
       (!n.test || (obj(n.test) && jr(n.test.d) && obj(n.test.parChap) && obj(n.test.crans)));
   }
 
-  G.M = { R: R, CRANS: CRANS, jour: jour, date: date, plus: plus, ecart: ecart, lundi: lundi, dit: dit, ditLong: ditLong, neuf: neuf, ouvre: ouvre, index: index, points: points, fautes: fautes, repond: repond, texteErreur: texteErreur, actives: actives, eteintes: eteintes, urgence: urgence, apprend: apprend, revise: revise, nomEtape: nomEtape, cran: cran, crans: crans, aConfirmer: aConfirmer, suite: suite, dues: dues, errDues: errDues, cartesDues: cartesDues, carteJugee: carteJugee, seance: seance, prochainCours: prochainCours, questionsRevision: questionsRevision, questionsCours: questionsCours, pointsFaibles: pointsFaibles, questionsEpreuve: questionsEpreuve, melange: melange, vus: vus, semaine: semaine, semainesTenues: semainesTenues, jalons: jalons, noteToile: noteToile, toileAvant: toileAvant, travaille: travaille, hist: hist, objectif: objectif, nbQuestions: nbQuestions, valide: valide, sorties: sorties };
+  G.M = { mat: mat, matieres: matieres, testee: testee, commencee: commencee, noteTest: noteTest, R: R, CRANS: CRANS, jour: jour, date: date, plus: plus, ecart: ecart, lundi: lundi, dit: dit, ditLong: ditLong, neuf: neuf, ouvre: ouvre, index: index, points: points, fautes: fautes, repond: repond, texteErreur: texteErreur, actives: actives, eteintes: eteintes, urgence: urgence, apprend: apprend, revise: revise, nomEtape: nomEtape, cran: cran, crans: crans, aConfirmer: aConfirmer, suite: suite, dues: dues, errDues: errDues, cartesDues: cartesDues, carteJugee: carteJugee, seance: seance, prochainCours: prochainCours, questionsRevision: questionsRevision, questionsCours: questionsCours, pointsFaibles: pointsFaibles, questionsEpreuve: questionsEpreuve, melange: melange, vus: vus, semaine: semaine, semainesTenues: semainesTenues, jalons: jalons, noteToile: noteToile, toileAvant: toileAvant, travaille: travaille, hist: hist, objectif: objectif, nbQuestions: nbQuestions, valide: valide, sorties: sorties };
 })(typeof window !== 'undefined' ? window : globalThis);
