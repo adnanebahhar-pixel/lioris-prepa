@@ -95,7 +95,9 @@
     /* Le premier jour est réservé au premier cours. */
     if (Object.keys(e.chap).some(function (k) { return e.chap[k].vu === j; })) return s;
     var b = choix(e, K, j); if (!b) return s;
-    s.blocs = s.blocs.filter(function (x) { return x.t !== 'cours' && x.t !== 'epreuve' && x.t !== 'faibles'; });
+    /* Le calcul prend la place d'un cours. Au rythme soutenu, l'autre cours reste. */
+    var place = M.rythme(e).cours - 1;
+    s.blocs = s.blocs.filter(function (x) { return x.t === 'cours' || x.t === 'epreuve' ? place-- > 0 : x.t !== 'faibles'; });
     /* Journée déjà chargée en révisions : un seul savoir-faire (départ). */
     if (b.comp.length > 1 && s.blocs.reduce(function (a, x) { return a + x.min; }, 0) > 12) b = bloc(b.comp.slice(0, 1));
     s.blocs.push(b); return s;

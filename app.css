@@ -75,7 +75,7 @@ nav a[aria-current], .reg[aria-current] { text-decoration:underline; text-decora
 .semaine div { text-align:center; font:600 14px/20px var(--texte); padding:8px 0 6px; border-left:1px solid var(--filet); color:var(--gris); } .semaine div:first-child { border-left:0; }
 .semaine svg { display:block; margin:4px auto 0; width:26px; height:24px; } .semaine .auj { background:#EEF1FA; color:var(--ink); }
 
-.route { list-style:none; margin:28px 0 0; padding:0; display:grid; grid-template-columns:repeat(6, minmax(0, 1fr)); border-top:1.5px solid var(--ink); }
+.route { list-style:none; margin:28px 0 0; padding:0; display:grid; grid-template-columns:repeat(var(--n, 6), minmax(0, 1fr)); border-top:1.5px solid var(--ink); }
 .route li { position:relative; padding:22px 14px 0 0; font-size:16px; line-height:22px; color:var(--gris); margin:0; } .route b { display:block; font:700 18px/24px var(--titre); letter-spacing:-.02em; color:var(--ink); }
 .route li:before { content:""; position:absolute; left:0; top:-7px; width:12px; height:12px; border-radius:50%; background:var(--papier); border:2px solid var(--ink); } .route li.fait:before { background:var(--ink); } .route li.ici:before { background:var(--rouge); border-color:var(--rouge); }
 
@@ -163,3 +163,6 @@ details { border-bottom:1px solid var(--filet); } details summary { list-style:n
   body, body:before { background:none; border:0; } body:before, nav, .haut nav, .actions, .noprint { display:none !important; }
   .col { margin:0; max-width:none; } main.col { padding:0; } body { font-size:12pt; line-height:1.4; } .papier, .copie { box-shadow:none; border:0; padding:0; background:none; } h1 { font-size:26pt; } .saut { break-before:page; } .bloc-q { break-inside:avoid; }
 }
+.mat summary h3 { margin:0; } .mat summary small { display:block; color:var(--gris); font-size:16px; line-height:23px; } .mat[open] { border-bottom:0; margin-bottom:18px; } .mat + .mat { margin-top:0; }
+.choixmat { display:grid; grid-template-columns:1fr 190px; gap:6px 14px; align-items:center; padding:10px 0; } .choixmat label { font-weight:600; } .choixmat select { padding:8px 10px; min-height:46px; }
+@media (max-width:420px) { .choixmat { grid-template-columns:1fr 168px; } }

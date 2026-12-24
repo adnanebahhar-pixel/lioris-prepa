@@ -3,13 +3,14 @@
 (function (G) {
   'use strict';
   function h(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  G.toile = function (axes, petit) {
+  /* crans : quatre noms pour les anneaux, si l'axe ne se lit pas en crans. Alors x.dit donne la lecture de l'axe et x.sous le petit texte d'un axe vide. */
+  G.toile = function (axes, petit, crans) {
     /* axes : [{nom, avant: 0-4 ou null, k: 0-4, flou: bool}] */
     var cx = 200, cy = 226, Ra = 160, N = axes.length;
     function pt(i, v) { var a = -Math.PI / 2 + 2 * Math.PI * i / N; return [cx + Ra * v / 4 * Math.cos(a), cy + Ra * v / 4 * Math.sin(a)]; }
     function P(L) { return L.map(function (p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' '); }
     function anneau(v) { var o = []; for (var i = 0; i < N; i++) o.push(pt(i, v)); return P(o); }
-    var dit = axes.map(function (x) { return x.nom + ' : ' + M.CRANS[x.k] + (x.flou ? ', à confirmer' : ''); }).join('. ');
+    var dit = axes.map(function (x) { return x.nom + ' : ' + (x.dit || M.CRANS[x.k]) + (x.flou ? ', à confirmer' : ''); }).join('. ');
     var s = '<svg class="t-svg t-toile" viewBox="0 0 400 446" role="img" aria-label="La toile. ' + h(dit) + '.">';
     [1, 2, 3].forEach(function (v) { s += '<polygon points="' + anneau(v) + '" fill="none" stroke="#D5DBEC" stroke-width="1.3"/>'; });
     s += '<polygon points="' + anneau(4) + '" fill="none" stroke="#B9C2DC" stroke-width="1.3" stroke-dasharray="2 5"/>';
@@ -19,7 +20,7 @@
       var lg = x.nom.length * 4.9, lx = Math.max(lg, Math.min(400 - lg, e[0])), ly = haut ? e[1] - (sommet ? (gris && !petit ? 46 : 34) : gris && !petit ? 28 : 13) : e[1] + 25;
       s += '<line x1="' + cx + '" y1="' + cy + '" x2="' + e[0].toFixed(1) + '" y2="' + e[1].toFixed(1) + '" stroke="#D5DBEC" stroke-width="1.3"' + (gris ? ' stroke-dasharray="3 5"' : '') + '/>';
       s += '<text x="' + lx.toFixed(1) + '" y="' + ly.toFixed(1) + '" text-anchor="middle" class="t-axe' + (gris ? ' gris' : '') + '">' + h(x.nom) + '</text>';
-      if (gris && !petit) s += '<text x="' + Math.max(44, Math.min(356, lx)).toFixed(1) + '" y="' + (ly + 16).toFixed(1) + '" text-anchor="middle" class="t-sous">pas encore vu</text>';
+      if (gris && !petit) s += '<text x="' + Math.max(44, Math.min(356, lx)).toFixed(1) + '" y="' + (ly + 16).toFixed(1) + '" text-anchor="middle" class="t-sous">' + (crans ? x.sous || 'à venir' : 'pas encore vu') + '</text>';
     });
     function trace(L, plein) {
       if (!L.length) return '';
@@ -35,7 +36,7 @@
     });
     if (!petit) {
       /* les noms des crans, posés sur l'axe du haut, juste au-dessus de chaque ligne */
-      ['', 'à reprendre', 'fragile', 'solide', 'niveau d’excellence'].forEach(function (nom, v) { if (!v) return; s += '<text x="' + cx + '" y="' + (pt(0, v)[1] - 10).toFixed(1) + '" text-anchor="middle" class="t-cran">' + nom + '</text>'; });
+      (crans || ['', 'à reprendre', 'fragile', 'solide', 'niveau d’excellence']).forEach(function (nom, v) { if (!v) return; s += '<text x="' + cx + '" y="' + (pt(0, v)[1] - 10).toFixed(1) + '" text-anchor="middle" class="t-cran">' + nom + '</text>'; });
     }
     return s + '</svg>';
   };
