@@ -55,7 +55,7 @@ LIO.chapitres.push({
   ]
 });
 LIO.chapitres.push({
-  id: 'c82', mat: 'stats', titre: 'Essais et diagnostic', axe: 'Essais et diagnostic', niveau: 'Première année de santé', schema: 'seuil',
+  id: 'c82', mat: 'stats', titre: 'Essais et diagnostic', axe: 'Essais, diagnostic', niveau: 'Première année de santé', schema: 'seuil',
   source: 'Thèmes « essais thérapeutiques » et « évaluation des procédures diagnostiques » du programme de Bordeaux',
   lien: 'https://has-sante.fr/upload/docs/application/pdf/analiterat.pdf',
   retenir: ['Le tirage au sort rend les groupes comparables.', 'Une réduction relative de 50 % peut cacher un gain minuscule.', 'Un test vaut par sa sensibilité, sa spécificité et le groupe où on l’utilise.'],

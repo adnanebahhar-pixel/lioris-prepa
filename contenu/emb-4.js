@@ -55,7 +55,7 @@ LIO.chapitres.push({
   ]
 });
 LIO.chapitres.push({
-  id: 'c74', mat: 'embryo', titre: 'Face, membres, reins, sexe', axe: 'Face, membres, reins', niveau: 'Première année de santé', schema: 'canaux',
+  id: 'c74', mat: 'embryo', titre: 'Face, membres, reins, sexe', axe: 'Face, membres', niveau: 'Première année de santé', schema: 'canaux',
   source: 'Thèmes « développement de la face, des membres et de l’appareil uro-génital » des programmes de Montpellier et de Bordeaux',
   lien: 'https://facmedecine.umontpellier.fr/wp-content/uploads/2024/10/Programme-PASS-Universite-de-Montpellier.pdf',
   retenir: ['Une fente de la face, c’est une fusion qui n’a pas eu lieu.', 'AMH : les canaux de Müller disparaissent. Testostérone : les canaux de Wolff restent.', 'Jours 13 à 56 : la période où un produit peut causer une malformation majeure.'],
