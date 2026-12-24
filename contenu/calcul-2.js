@@ -11,11 +11,11 @@
     types: [
       { id: 'k5a', nom: 'Du 10 puissance au pH', f: function (h) {
         var n = h.un([1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12]);
-        return { q: 'Une solution a une concentration [' + H3O + '] = ' + dix(-n) + ' mol/L. Quel est son pH ?', u: '', r: n, tol: 0, pas: ['log(' + dix(-n) + ') = −' + n, 'pH = −(−' + n + ') = ' + n], pieges: [[-n, 'Oublier le signe moins de la formule'], [14 - n, 'Confondre avec les ions HO<sup>−</sup>'], [Math.pow(10, -n), 'Recopier la concentration au lieu du pH']] };
+        return { q: 'Une solution a une concentration [' + H3O + '] = ' + dix(-n) + ' mol/L. Quel est son pH ?', u: '', r: n, tol: 0, pas: ['log(' + dix(-n) + ') = −' + n, 'pH = −(−' + n + ') = ' + n], pieges: [[-n, 'Oublier le signe moins de la formule'], [14 - n, 'Confondre les ions H₃O<sup>+</sup> et HO<sup>−</sup>'], [Math.pow(10, -n), 'Recopier la concentration au lieu du pH']] };
       } },
       { id: 'k5b', nom: 'Du pH à la concentration', f: function (h) {
         var n = h.un([1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12]);
-        return { q: 'Une solution a un pH de ' + n + '. Quelle est sa concentration en ions ' + H3O + ' ?', u: 'mol/L', r: Math.pow(10, -n), sci: 1, pas: ['[' + H3O + '] = 10<sup>−pH</sup>', '[' + H3O + '] = 1 × ' + dix(-n) + ' mol/L'], pieges: [[Math.pow(10, n), 'Oublier le signe moins de l’exposant'], [Math.pow(10, 1 - n), 'Taper 10 × ' + dix(-n) + ' au lieu de 1 × ' + dix(-n)], [Math.pow(10, n - 14), 'Confondre avec les ions HO<sup>−</sup>']] };
+        return { q: 'Une solution a un pH de ' + n + '. Quelle est sa concentration en ions ' + H3O + ' ?', u: 'mol/L', r: Math.pow(10, -n), sci: 1, pas: ['[' + H3O + '] = 10<sup>−pH</sup>', '[' + H3O + '] = 1 × ' + dix(-n) + ' mol/L'], pieges: [[Math.pow(10, n), 'Oublier le signe moins de l’exposant'], [Math.pow(10, 1 - n), 'Taper 10 × ' + dix(-n) + ' au lieu de 1 × ' + dix(-n)], [Math.pow(10, n - 14), 'Confondre les ions H₃O<sup>+</sup> et HO<sup>−</sup>']] };
       } },
       { id: 'k5c', nom: 'Comparer deux acidités', f: function (h) {
         var a = h.un([1, 2, 3, 4, 5, 6]), d = h.un([2, 3, 4]), b = a + d, r = Math.pow(10, d);
