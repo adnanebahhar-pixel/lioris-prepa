@@ -167,3 +167,4 @@ details { border-bottom:1px solid var(--filet); } details summary { list-style:n
 .mat summary h3 { margin:0; } .mat summary small { display:block; color:var(--gris); font-size:16px; line-height:23px; } .mat[open] { border-bottom:0; margin-bottom:18px; } .mat + .mat { margin-top:0; }
 .choixmat { display:grid; grid-template-columns:1fr 190px; gap:6px 14px; align-items:center; padding:10px 0; } .choixmat label { font-weight:600; } .choixmat select { padding:8px 10px; min-height:46px; }
 @media (max-width:420px) { .choixmat { grid-template-columns:1fr 168px; } }
+@media (max-width:350px) { .choixmat { grid-template-columns:minmax(0,1fr); } }
