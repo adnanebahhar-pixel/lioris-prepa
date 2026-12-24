@@ -89,12 +89,22 @@
   }
   /* La séance du jour avec, deux ou trois fois par semaine, du calcul à la place du cours nouveau. */
   function seanceTout(e, C, K, j) {
-    var s = M.seance(e, C, j); if (s.reprise || s.fini || !K || !K.length) return s;
+    var s = M.seance(e, C, j); if (s.reprise || s.fini || s.examen || s.examens || !K || !K.length) return s;
+    /* Pendant un temps fort, le calcul s'ajoute à la dernière séance de la journée. Il ne remplace rien. */
+    if (s.fort && !s.der) return s;
     var J = joursCalcul(e), der = J[J.length - 1]; if (!M.vus(e) && !J.length) return s;
     if (der && (M.ecart(der, j) < R.calcRepos) || semaineCalcul(e, j) >= R.calcSemaine) return s;
+    /* Avec des jours espacés, le calcul revenait à chaque séance et plus aucun cours ne passait. Le cours et le calcul alternent : après un calcul, le cours d'abord.
+       Une épreuve courte en retard de deux semaines passe aussi avant lui, si le dernier calcul est récent. */
+    if (!s.fort) {
+      var X = Object.keys(e.chap).map(function (k) { return e.chap[k].vu; }).sort(), dc = X[X.length - 1] || '', de = e.epreuves.map(function (x) { return x.d; }).sort().pop() || X[0], a = function (t) { return s.blocs.some(function (x) { return x.t === t; }); };
+      if (der && der > dc && a('cours')) return s;
+      if (a('epreuve') && de && M.ecart(de, j) >= 14 && der && M.ecart(der, j) <= 2) return s;
+    }
     /* Le premier jour est réservé au premier cours. */
-    if (Object.keys(e.chap).some(function (k) { return e.chap[k].vu === j; })) return s;
+    if (!s.fort && Object.keys(e.chap).some(function (k) { return e.chap[k].vu === j; })) return s;
     var b = choix(e, K, j); if (!b) return s;
+    if (s.fort) { s.blocs.push(b.comp.length > 1 ? bloc(b.comp.slice(0, 1)) : b); return s; }
     /* Le calcul prend la place d'un cours. Au rythme soutenu, l'autre cours reste. */
     var place = M.rythme(e).cours - 1;
     s.blocs = s.blocs.filter(function (x) { return x.t === 'cours' || x.t === 'epreuve' ? place-- > 0 : x.t !== 'faibles'; });

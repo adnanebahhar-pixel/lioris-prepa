@@ -41,9 +41,9 @@
     return s + '</svg>';
   };
   /* Courbe des épreuves : notes sur 20, dans l'ordre. */
-  G.courbe = function (L) {
+  G.courbe = function (L, quoi) {
     var W = 400, H = 210, g = 32, b = 34, n = L.length, X = function (i) { return n < 2 ? W / 2 : g + 16 + (W - g - 50) * i / (n - 1); }, Y = function (v) { return 14 + (H - 14 - b) * (1 - v / 20); };
-    var s = '<svg class="t-svg t-courbe" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Notes des épreuves courtes : ' + h(L.map(function (x) { return M.dit(x.d) + ', ' + x.note.toFixed(1).replace('.', ',') + ' sur 20'; }).join(' ; ')) + '">';
+    var s = '<svg class="t-svg t-courbe" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Notes des ' + (quoi || 'épreuves courtes') + ' : ' + h(L.map(function (x) { return M.dit(x.d) + ', ' + x.note.toFixed(1).replace('.', ',') + ' sur 20'; }).join(' ; ')) + '">';
     [0, 10, 20].forEach(function (v) { s += '<line x1="' + g + '" x2="' + W + '" y1="' + Y(v) + '" y2="' + Y(v) + '" stroke="#D5DBEC"/><text x="' + (g - 8) + '" y="' + (Y(v) + 4) + '" text-anchor="end" class="t-sous">' + v + '</text>'; });
     if (n > 1) s += '<polyline fill="none" stroke="#17203A" stroke-width="2.2" stroke-linejoin="round" points="' + L.map(function (x, i) { return X(i).toFixed(1) + ',' + Y(x.note).toFixed(1); }).join(' ') + '"/>';
     L.forEach(function (x, i) { var d = i === n - 1; s += '<circle cx="' + X(i).toFixed(1) + '" cy="' + Y(x.note).toFixed(1) + '" r="' + (d ? 6 : 4) + '" fill="' + (d ? '#C8452F' : '#17203A') + '"/>'; if (d || i === 0) s += '<text x="' + X(i).toFixed(1) + '" y="' + (Y(x.note) + (x.note > 16 ? 22 : -12)).toFixed(1) + '" text-anchor="middle" class="t-axe">' + x.note.toFixed(1).replace('.', ',') + '</text><text x="' + X(i).toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle" class="t-sous">' + M.dit(x.d) + '</text>'; });

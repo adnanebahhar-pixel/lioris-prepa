@@ -1,0 +1,81 @@
+/* Lioris, prépa médecine : schémas à légender et lecture à voix haute.
+   Une légende sur deux lignes s'écrit « ligne 1|ligne 2 ». Après « = », le nom affiché dans les réponses.
+   « @2 » au début : la légende porte le petit numéro 2 sur le dessin, la pastille se met à cette place. */
+(function (G) {
+  G.LIO = G.LIO || {};
+  G.LIO.legendes = {
+    cellule: ['membrane|plasmique', 'mitochondrie', 'noyau', 'réticulum|endoplasmique', 'ribosome', 'appareil|de Golgi'],
+    reflexe: ['moelle épinière', 'substance grise', 'corps cellulaire du|neurone sensoriel', 'racine|dorsale', 'neurone moteur', 'racine|ventrale', 'muscle', 'fuseau', 'tendon'],
+    jonctions: ['jonction serrée', 'jonction adhérente', 'desmosome', 'communicante=jonction communicante', 'hémidesmosome', 'contact focal'],
+    epithelium: ['pavimenteux', 'cubique', 'prismatique', 'pseudostratifié', 'pavimenteux stratifié', 'le même, kératinisé=stratifié kératinisé', 'urothélium'],
+    sang: ['cellule souche', 'voie myéloïde', 'voie lymphoïde', 'globule|rouge', 'plaquettes', 'granulocyte', 'monocyte'],
+    os: ['ostéoclaste : creuse=ostéoclaste', 'ostéoblastes : comblent=ostéoblastes', 'ostéocyte : surveille=ostéocyte', 'canal de|Havers', 'au repos=cartilage au repos', 'en colonnes : se divisent=cellules en colonnes', 'grossissent=cellules qui grossissent', 'remplacé par l’os=cartilage remplacé par l’os'],
+    nerveux: ['astrocyte', 'neurone', 'microglie', 'oligodendrocyte :=oligodendrocyte', 'cellules de Schwann', 'épinèvre', 'périnèvre', 'endonèvre'],
+    rein: ['glomérule', 'tube proximal', 'anse de|Henle', 'tube distal', 'canal collecteur'],
+    helice: ['phosphate', 'sucre', 'purine', 'pyrimidine', 'hydrogène=liaison hydrogène', 'phosphodiester=liaison phosphodiester'],
+    gametes: ['spermatogonie', 'spermatocyte 1', 'spermatocytes 2', 'spermatides', 'spermatozoïdes', 'ovogonie', 'ovocyte 1', 'ovocyte 2', 'œuf fécondé'],
+    semaines: ['morula', 'blastocyste', 'syncytiotrophoblaste', 'cytotrophoblaste', 'lacune, sang de la mère=lacune', 'cavité amniotique', 'épiblaste', 'hypoblaste', 'vésicule vitelline'],
+    gastrulation: ['nœud', 'ligne primitive', 'plaque neurale', 'para-axial=mésoblaste para-axial', 'intermédiaire=mésoblaste intermédiaire', 'latéral=mésoblaste latéral'],
+    placenta: ['cordon', 'villosité', 'syncytiotrophoblaste', 'cytotrophoblaste', 'conjonctif', 'paroi du capillaire'],
+    bourgeons: ['trachée', 'poumons', 'foie', 'pancréas', 'œsophage', 'estomac', 'vésicule|vitelline', 'fin du côlon, rectum', 'tronc cœliaque', 'mésentérique supérieure', 'mésentérique inférieure'],
+    plans: ['crânial', 'caudal', 'latéral', 'médial', 'proximal', 'distal'],
+    articulation: ['os', 'cartilage', 'liquide|synovial', 'membrane|synoviale', 'capsule', 'tendon :|muscle et os=tendon', 'ligament :|os et os=ligament'],
+    vertebre: ['moelle', 'processus|transverse', 'arc', 'processus|épineux', 'foramen|vertébral', 'disque', 'foramen|intervertébral', 'nerf spinal'],
+    membresup: ['clavicule', 'scapula', 'sternum', 'humérus', 'radius', 'ulna', 'carpe : 8 os=carpe', '5 métacarpiens=métacarpiens', '14 phalanges=phalanges', '@1nerf axillaire', '@2nerf radial, derrière=nerf radial', '@3nerf ulnaire, derrière=nerf ulnaire', '@4nerf médian'],
+    membreinf: ['os coxal', 'sacrum', 'fémur', 'col du fémur', 'patella', 'tibia', 'fibula', 'tarse : 7 os=tarse', '5 métatarsiens=métatarsiens', '14 phalanges=phalanges', '@1nerf fémoral', '@2nerf sciatique, derrière=nerf sciatique', '@3nerf fibulaire commun'],
+    grosvaisseaux: ['oreillette gauche|cachée derrière=oreillette gauche', 'veine cave|supérieure', 'oreillette droite', 'coronaire droite', 'ventricule droit', 'veine cave|inférieure', 'veines pulmonaires,|vers l’oreillette|gauche, derrière=veines pulmonaires', 'tronc|brachio-céphalique', 'carotide commune gauche', 'subclavière gauche', 'arc de l’aorte', 'tronc|pulmonaire', 'interventriculaire|antérieure', 'ventricule|gauche'],
+    abdomen: ['diaphragme', 'foie', 'vésicule|biliaire', 'duodénum', 'côlon|ascendant', 'cæcum', 'appendice', 'estomac', 'rate', 'pancréas', 'côlon|transverse', 'côlon|descendant', 'sigmoïde', 'rectum', 'intestin|grêle'],
+    bassin: ['utérus', 'cul-de-sac|de Douglas', 'pubis', 'vagin', 'sacrum', 'prostate', 'vésicule|séminale'],
+    crane: ['frontal', 'pariétal', 'temporal', 'occipital', 'mandibule', 'os nasal', 'maxillaire', 'orbite', 'sphénoïde', 'zygomatique', 'articulation|de la mâchoire', 'trou de|l’oreille', 'foramen magnum,|en dessous=foramen magnum'],
+    cerveau: ['lobe frontal', 'lobe pariétal', 'occipital=lobe occipital', 'lobe temporal', 'sillon central', 'aire de Broca', 'aire de|Wernicke', 'cervelet', 'mésencéphale', 'pont', 'bulbe', 'moelle épinière'],
+    oeil: ['cornée', 'iris', 'pupille', 'muscle ciliaire', 'cristallin', 'rétine', 'nerf optique'],
+    derivations: ['D1', 'D2', 'D3', 'aVF', 'aVR', 'aVL']
+  };
+
+  /* --- Parcoursup 2027. Relevé du 24 décembre 2026, sources sur la page. « v » : les jours où l'accueil le rappelle. --- */
+  G.LIO.parcoursup = [
+    { id: 'dossier', de: '2027-01-18', a: '2027-03-10', q: 'À partir du 18 janvier', t: 'Créer ton dossier', x: 'Prépare l’adresse mail donnée à ton lycée et ton INE, ton numéro d’élève : il est écrit sur tes bulletins. Ajoute ton numéro de portable pour recevoir les alertes.', v: [['2027-01-18', '2027-01-31']] },
+    { id: 'voeux', de: '2027-01-18', a: '2027-03-11', t: 'Formuler tes vœux', x: 'Jusqu’au 11 mars, 23 h 59. Après, tu ne peux plus en ajouter : choisis aussi toutes tes matières avant. Dix vœux au plus, sans ordre de préférence. Mets aussi des formations hors santé.', v: [['2027-02-08', '2027-03-11']] },
+    { id: 'po-bordeaux', fac: 'bordeaux', de: '2027-01-29', a: '2027-01-30', t: 'Portes ouvertes santé à Bordeaux', x: 'Campus Carreire. Vendredi de 10 h à 13 h 30, samedi de 10 h à 15 h.', v: [['2027-01-18', '2027-01-30']] },
+    { id: 'po-rennes', fac: 'rennes', de: '2027-02-06', a: '2027-02-06', t: 'Portes ouvertes à Rennes', x: 'Campus santé Villejean, de 9 h à 17 h.', v: [['2027-01-25', '2027-02-06']] },
+    { id: 'po-montpellier', fac: 'montpellier', de: '2027-02-27', a: '2027-02-27', t: 'Portes ouvertes à Montpellier et à Nîmes', x: 'Dans les deux facultés de médecine, de 9 h 30 à 16 h. Revérifie avant de partir.', v: [['2027-02-15', '2027-02-27']] },
+    { id: 'bourse', de: '2027-03-01', a: '2027-05-31', q: 'De mars à fin mai', t: 'Demander une bourse et un logement', x: 'Un seul dossier pour les deux, sur messervices.etudiant.gouv.fr. Coche aussi la demande de logement. La date exacte d’ouverture n’est pas encore publiée. N’attends pas de savoir où tu seras admise.', v: [['2027-04-02', '2027-05-31']] },
+    { id: 'confirmer', de: '2027-03-12', a: '2027-04-01', q: 'Jusqu’au 1er avril', t: 'Compléter ton dossier et confirmer chaque vœu', x: 'Jusqu’au 1er avril, 23 h 59. Un vœu non confirmé n’est pas examiné. Pour confirmer, toutes les rubriques obligatoires doivent être remplies, et ton bulletin du deuxième trimestre (ou du premier semestre) doit être arrivé. N’attends pas le dernier soir.', v: [['2027-03-12', '2027-04-01']] },
+    { id: 'reponses', de: '2027-06-01', a: '2027-07-10', t: 'Lire les réponses et répondre', x: 'Regarde chaque jour. Tu as souvent un seul jour pour répondre : le délai est écrit à côté de chaque proposition. Sans réponse à temps, la place est perdue. Si tu acceptes une place, indique aussi les vœux en attente que tu veux garder.', v: [['2027-05-31', '2027-06-03'], ['2027-06-08', '2027-06-13']] },
+    { id: 'attente', de: '2027-06-04', a: '2027-06-07', t: 'Classer tes vœux en attente', x: 'Quatre jours seulement, jusqu’au 7 juin, 23 h 59. Un vœu en attente que tu ne classes pas est supprimé. Une place déjà acceptée reste à toi.', v: [['2027-06-04', '2027-06-07']] },
+    { id: 'compl', de: '2027-06-10', a: '2027-09-07', t: 'Phase complémentaire', x: 'Jusqu’à dix nouveaux vœux, là où il reste des places. Dernier jour pour les formuler : le 7 septembre. Dernières réponses : le 9. Si tu n’as aucune place, tu peux demander l’aide de la commission d’accès (CAES) à partir du 1er juillet.', v: [] },
+    { id: 'philo', de: '2027-06-14', a: '2027-06-14', t: 'Bac : philosophie', x: 'De 8 h à 12 h.', v: [] },
+    { id: 'spe', de: '2027-06-16', a: '2027-06-18', t: 'Bac : tes deux spécialités', x: 'Une par jour. Ta convocation donne tes jours.', v: [] },
+    { id: 'oral', de: '2027-06-21', a: '2027-07-02', t: 'Bac : grand oral', x: 'Ton académie fixe le jour.', v: [] },
+    { id: 'bac', de: '2027-07-06', a: '2027-07-09', q: 'À partir du 6 juillet', t: 'Résultats du bac', x: 'Les oraux de rattrapage vont jusqu’au 9 juillet.', v: [] },
+    { id: 'inscrire', de: '2027-07-06', a: '2027-09-09', q: 'À partir du 6 juillet', t: 'T’inscrire à l’université', x: 'Accepter la place sur Parcoursup ne suffit pas. La date limite est dans ton dossier Parcoursup, avec les informations sur l’inscription administrative. Règle d’abord la CVEC, la contribution de vie étudiante : les boursiers en sont dispensés, mais ils doivent demander l’attestation.', v: [['2027-07-06', '2027-07-31']] }
+  ];
+
+  /* --- lire à voix haute : on écrit les symboles comme on les prononce --- */
+  var EXP = { '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9', '⁺': '+', '⁻': '−', 'ⁿ': 'n' }, IND = { '₀': '0', '₁': '1', '₂': '2', '₃': '3', '₄': '4', '₅': '5', '₆': '6', '₇': '7', '₈': '8', '₉': '9' };
+  var IONS = [['HCO_{3}^{−}', 'bicarbonate'], ['NH_{4}^{+}', 'ammonium'], ['Na^{+}', 'sodium'], ['K^{+}', 'potassium'], ['Ca^{2+}', 'calcium'], ['Mg^{2+}', 'magnésium'], ['Cl^{−}', 'chlorure'], ['Fe^{2+}', 'fer 2 plus'], ['Fe^{3+}', 'fer 3 plus'], ['H^{+}', 'H plus'], ['NAD^{+}', 'N A D plus']];
+  var GREC = { 'α': 'alpha', 'β': 'bêta', 'γ': 'gamma', 'δ': 'delta', 'Δ': 'delta ', 'ε': 'epsilon', 'λ': 'lambda', 'µ': 'mu', 'μ': 'mu', 'σ': 'sigma', 'π': 'pi', 'ω': 'oméga', 'ρ': 'rho', 'η': 'êta', 'θ': 'thêta', 'Ω': 'ohms' };
+  var UNITES = { nm: 'nanomètres', 'µm': 'micromètres', 'μm': 'micromètres', mm: 'millimètres', cm: 'centimètres', m: 'mètres', kg: 'kilos', g: 'grammes', mg: 'milligrammes', 'µg': 'microgrammes', L: 'litres', mL: 'millilitres', h: 'heures', min: 'minutes', s: 'secondes', ms: 'millisecondes', 'µs': 'microsecondes', mmHg: 'millimètres de mercure', mV: 'millivolts', V: 'volts', kV: 'kilovolts', mA: 'milliampères', '°C': 'degrés', 'm/s': 'mètres par seconde', 'km/s': 'kilomètres par seconde', 'cm/s': 'centimètres par seconde', 'mmol/L': 'millimoles par litre', 'mol/L': 'moles par litre', mmol: 'millimoles', mol: 'moles', mOsm: 'milliosmoles', 'mOsm/L': 'milliosmoles par litre', 'g/L': 'grammes par litre', 'mg/L': 'milligrammes par litre', 'g/dL': 'grammes par décilitre', 'mL/min': 'millilitres par minute', 'L/min': 'litres par minute', 'kJ/mol': 'kilojoules par mole', 'J/mol': 'joules par mole', kJ: 'kilojoules', kcal: 'kilocalories', J: 'joules', 'J/kg': 'joules par kilo', Pa: 'pascals', atm: 'atmosphères', Hz: 'hertz', kHz: 'kilohertz', MHz: 'mégahertz', dB: 'décibels', eV: 'électronvolts', keV: 'kiloélectronvolts', MeV: 'mégaélectronvolts', Gy: 'grays', mSv: 'millisieverts', Sv: 'sieverts', kDa: 'kilodaltons', D: 'dioptries', T: 'teslas', SA: 'semaines d’aménorrhée', UH: 'unités Hounsfield', '€': 'euros' };
+  var ROMAINS = { II: '2', III: '3', IV: '4', VI: '6', VII: '7', VIII: '8', IX: '9', XI: '11', XII: '12' };
+  /* Les sigles qui se lisent comme un mot. Les autres s'épellent. */
+  var MOTS = ['FISH', 'SNARE', 'LINE', 'SINE', 'TATA', 'BRCA', 'ANOVA', 'CRISPR', 'GABA', 'FRAP', 'MALT', 'PUMA', 'SIDA', 'ADME', 'STAT', 'JAK', 'TOM', 'TIM', 'GLUT', 'DALY', 'VEMS', 'SERCA'];
+  function net(html) {
+    return html.replace(/<sub>([\s\S]*?)<\/sub>/g, '_{$1}').replace(/<sup>([\s\S]*?)<\/sup>/g, '^{$1}').replace(/<\/(p|li|h\d|ul|ol)>/g, '.\n').replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/&nbsp;|[\u00a0\u202f]/g, ' ')
+      .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻ⁿ]+/g, function (x) { return '^{' + x.split('').map(function (c) { return EXP[c]; }).join('') + '}'; }).replace(/[₀-₉]+/g, function (x) { return '_{' + x.split('').map(function (c) { return IND[c]; }).join('') + '}'; });
+  }
+  function prononce(t) {
+    IONS.forEach(function (x) { t = t.split(x[0]).join(x[1]); });
+    t = t.replace(/(\d) (?=\d{3}(?!\d))/g, '$1').replace(/(\d)\s*°(?!C)/g, '$1 degrés').replace(/(\d) ?% ?/g, '$1 pour cent ').replace(/(\d)′/g, '$1 prime').replace(/½/g, 'un demi').replace(/¼/g, 'un quart').replace(/⅔/g, 'deux tiers');
+    t = t.replace(/(\d) ((?:[a-zA-Zµμ°€]+)(?:\/[a-zA-Z]+)?)(?![a-zA-Zéèêàâîôûç’])/g, function (m, n, u) { return UNITES[u] ? n + ' ' + UNITES[u] : m; }).replace(/\bg\/L\b/g, 'grammes par litre').replace(/mol\/L/g, 'moles par litre').replace(/\bm\/s\b/g, 'mètres par seconde').replace(/mmHg/g, 'millimètres de mercure').replace(/°C/g, 'degrés Celsius').replace(/par mole\/K/g, 'par mole et par kelvin').replace(/\bA([RD])N([a-z])\b/g, 'A $1 N $2').replace(/(complexe|phase|type|Complexe|Phase|Type) I(?![A-Za-zÀ-ÿ])/g, '$1 1').replace(/([A-Za-z])\^\{(\d?)([+−])\}/g, '$1 $2$3 ');
+    t = t.replace(/m\^\{([23])\}/g, function (m, n) { return n === '2' ? 'mètre carré' : 'mètre cube'; }).replace(/\^\{2\}/g, ' au carré ').replace(/\^\{3\}/g, ' au cube ').replace(/(\d)\^\{([^}]*)\}/g, '$1 puissance $2 ').replace(/([a-zA-Z])\^\{([^}]*)\}/g, '$1 puissance $2 ').replace(/\^\{([^}]*)\}/g, ' puissance $1 ').replace(/_\{([^}]*)\}/g, ' $1 ');
+    t = t.replace(/[αβγδΔελµμσπωρηθΩ]/g, function (c) { return GREC[c]; });
+    t = t.replace(/([A-Za-z])-(?=[A-Z])/g, '$1 ').replace(/⇌/g, ' en équilibre avec ').replace(/→/g, ' donne ').replace(/÷/g, ' divisé par ').replace(/×/g, ' fois ').replace(/≈/g, ' environ égal à ').replace(/=/g, ' égale ').replace(/≥/g, ' supérieur ou égal à ').replace(/≤/g, ' inférieur ou égal à ').replace(/</g, ' inférieur à ').replace(/>/g, ' supérieur à ').replace(/±/g, ' plus ou moins ').replace(/√/g, ' racine de ').replace(/−/g, ' moins ').replace(/\+/g, ' plus ').replace(/·/g, ' ').replace(/ℓ/g, 'l').replace(/ø/g, 'zéro').replace(/•/g, ', un électron seul').replace(/\//g, ' sur ').replace(/[\[\]]/g, ' ').replace(/!/g, ' factorielle ').replace(/&/g, ' et ').replace(/ʳᵉ/g, 'ère').replace(/ᵉ/g, 'ème').replace(/([A-Z])°/g, '$1 zéro').replace(/′/g, ' prime').replace(/…/g, ', et ainsi de suite, ');
+    t = t.replace(/(^|[^A-Za-zÀ-ÿ])([A-Z]{2,7})(?![A-Za-zà-ÿ])/g, function (m, a, s) { return a + (ROMAINS[s] || (MOTS.indexOf(s) >= 0 ? s.toLowerCase() : s.split('').join(' '))); });
+    return t.replace(/[«»]/g, '').replace(/\s*[()]\s*/g, ', ').replace(/,(?:\s*,)+/g, ',').replace(/\s+([.,;:?])/g, '$1').replace(/,\s*([.:;?])/g, '$1').replace(/\s+/g, ' ').trim();
+  }
+  /* Une phrase à la fois : la pause et la reprise tombent juste. */
+  function phrases(html) { return net(html).split(/\n|(?<=[.?])\s+(?=[A-ZÀÉÈÊÎÔŒ«])/).map(prononce).map(function (p) { return p.replace(/^[.,;:\s]+/, '').replace(/[;:,]?\.+$/, '.').replace(/[;:]$/, '.'); }).filter(function (p) { return /[a-zA-Zà-ÿ0-9]/.test(p); }); }
+  G.VOIX = { phrases: phrases, prononce: prononce };
+  /* L'étape du cours où le schéma aide le plus. Il se replie ensuite à la dernière étape. */
+  G.LIO.schemaEtape = { c1: 2, c2: 4, c3: 3, c4: 2, c5: 2, c6: 3, c7: 3, c8: 2, c9: 4, c10: 1, c11: 4, c12: 2, c13: 3, c14: 3, c15: 3, c16: 3, c17: 3, c18: 2, c19: 3, c20: 3, c21: 3, c22: 3, c23: 4, c24: 2, c25: 4, c26: 3, c27: 3, c28: 4, c29: 3, c30: 2, c31: 4, c32: 3, c33: 3, c34: 3, c35: 3, c36: 4, c37: 4, c38: 2, c39: 3, c40: 3, c41: 3, c42: 2, c43: 3, c44: 3, c45: 3, c46: 2, c47: 4, c48: 4, c49: 3, c50: 3, c51: 2, c52: 4, c53: 3, c54: 3, c55: 4, c56: 1, c57: 4, c58: 2, c59: 3, c60: 3, c61: 4, c62: 4, c63: 4, c64: 3, c65: 4, c66: 2, c67: 3, c68: 2, c69: 3, c70: 2, c71: 3, c72: 2, c73: 3, c74: 3, c75: 3, c76: 4, c77: 3, c78: 3, c79: 3, c80: 4, c81: 2, c82: 3, c83: 2, c84: 4, c85: 3, c86: 4, c87: 3, c88: 2, c89: 2, c90: 1, c91: 3, c92: 2, c93: 2, c94: 2, c95: 2, c96: 1, c97: 3, c98: 2, c99: 2, c100: 1, c101: 1, c102: 3, c103: 2, c104: 4, c105: 1, c106: 1, c107: 4, c108: 1, c109: 2, c110: 4, c111: 3, c112: 3, c113: 2, c114: 2 };
+})(typeof window !== 'undefined' ? window : globalThis);
