@@ -3,15 +3,16 @@
 @font-face { font-family:"Bricolage Grotesque"; font-weight:500 800; font-display:swap; src:url(fonts/bricolage-grotesque-latin-ext-6441e9c6.woff2) format("woff2"); unicode-range:U+0100-02BA,U+1E00-1E9F,U+20A0-20C0; }
 @font-face { font-family:"Bricolage Grotesque"; font-weight:500 800; font-display:swap; src:url(fonts/bricolage-grotesque-latin-4efd1a5a.woff2) format("woff2"); unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+2000-206F,U+20AC,U+2122; }
 @font-face { font-family:"Figtree"; font-weight:400 700; font-display:swap; src:url(fonts/figtree-latin-ext-fd63b3a7.woff2) format("woff2"); unicode-range:U+0100-02BA,U+1E00-1E9F,U+20A0-20C0; }
-@font-face { font-family:"Figtree"; font-weight:400 700; font-display:swap; src:url(fonts/figtree-latin-7073ac15.woff2) format("woff2"); unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+2000-206F,U+20AC,U+2122; }
+@font-face { font-family:"Figtree"; font-weight:400 700; font-display:swap; src:url(fonts/figtree-latin-7073ac15.woff2) format("woff2"); unicode-range:U+0000-00B1,U+00B4-00B8,U+00BA-00FF,U+0131,U+0152-0153,U+2000-206F,U+20AC,U+2122; }
 @font-face { font-family:"Caveat"; font-weight:500 600; font-display:swap; src:url(fonts/caveat-latin-4230ff7b.woff2) format("woff2"); }
-@font-face { font-family:"STIX Two Text"; font-weight:400 500; font-display:swap; src:url(fonts/stix-two-text-latin-e2815c05.woff2) format("woff2"); }
+@font-face { font-family:"STIX Two Text"; font-weight:400 500; font-display:swap; src:url(fonts/stix-two-text-latin-e2815c05.woff2) format("woff2"); unicode-range:U+0000-00B1,U+00B4-00B8,U+00BA-206F,U+20A0-10FFFF; }
+@font-face { font-family:"Lettres grecques"; src:local("Times New Roman"),local("TimesNewRomanPSMT"); unicode-range:U+0370-03FF,U+2113,U+2206; }
 @font-face { font-family:"Correcteur"; font-display:swap; src:url(fonts/covered-by-your-grace.woff2) format("woff2"); }
 :root {
   --papier:#FDFCF7; --feuille:#FFFEF9; --ink:#17203A; --gris:#3C4662; --filet:#D5DBEC; --l1:#EDF1FA; --lv:#F4F6FC; --margeligne:#E58C80;
   --bleu:#2343D6; --stylo:#1D3BB8; --rouge:#C8371F; --vert:#1F6B4A;
-  --titre:"Bricolage Grotesque","Helvetica Neue",Arial,sans-serif; --texte:"Figtree",-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
-  --maths:"STIX Two Text","Times New Roman",serif; --eleve:"Caveat","Bradley Hand",cursive; --prof:"Correcteur","Caveat",cursive;
+  --titre:"Bricolage Grotesque","Helvetica Neue",Arial,sans-serif; --texte:"Figtree",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --maths:"STIX Two Text","Lettres grecques",system-ui,-apple-system,"Times New Roman",serif; --eleve:"Caveat","Bradley Hand",cursive; --prof:"Correcteur","Caveat",cursive;
   --marge:clamp(72px, 9vw, 150px); --droite:clamp(24px, 5vw, 72px);
 }
 * { box-sizing:border-box; }
