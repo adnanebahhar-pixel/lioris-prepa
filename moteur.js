@@ -17,7 +17,11 @@
     examenTard: 14, examenTardJours: 4, // elle ne travaille jamais le jour prévu : après deux semaines de retard et quatre jours travaillés, l'examen change de jour (départ)
     examensJours: 14,              // durée supposée d'une série d'examens, tant qu'elle n'a pas donné le dernier jour (départ)
     examenVus: 8, examenEcart: { 1: 28, 2: 14 }, examenRevisions: 2, examenFinal: 60, // examen long : dès huit chapitres ; toutes les quatre semaines au rythme régulier, toutes les deux au rythme soutenu, chaque semaine dès la rentrée et pendant les temps forts (départ)
-    minParQuestion: 1, minCours: 12, minCarte: 0.5           // durées estimées (départ)
+    minParQuestion: 1, minCours: 12, minCarte: 0.5,          // durées estimées (départ)
+    lecture: { 1: 30, 2: 60 }, lectureAvance: 120, lectureSeance: 60, lectureParties: 5, // minutes de cours complet par jour, selon le rythme ; pendant la pré-rentrée ; par séance (départ)
+    seanceMax: { 1: 60, 2: 90 }, lectureAttente: 3,           // la lecture remplit la séance jusqu'à une heure, une heure et demie au rythme soutenu ; après trois jours sans lire, une partie passe quand même (départ)
+    lectureRetard: 3, lectureFile: 6,                         // trois cours complets en attente : pas de chapitre nouveau, on lit d'abord ; plus de six, les plus fragiles d'abord (départ)
+    reprises: { 1: 3, 2: 5 }, minReprise: 3, repriseEcart: { 0: 1, 1: 3, 2: 7 } // questions à rédiger manquées : trois par jour, cinq au rythme soutenu ; elles reviennent après un, trois ou sept jours (départ)
   };
   /* Les matières, dans l'ordre où l'app les propose. Un chapitre sans matière appartient à la première. */
   /* direct : matière de première année, neuve pour elle. Pas de test de départ, et les chapitres restent dans l'ordre, car chacun prépare le suivant. */
@@ -120,7 +124,7 @@
 
   function neuf() {
     return { v: 1, prenom: '', cible: '2027-09-01', fin: '21:30', libres: [6], bareme: 'discordance', objectif: 5, fac: '', mats: {}, rythme: 1, exam: { n: 40, s: 75 }, doutes: [], schemas: {}, voix: 1, parc: {}, copie: '', forts: { aout: 0, janvier: 0, ex1: '', ex1f: '', s2: '', ex2: '', ex2f: '' },
-      test: null, chap: {}, q: {}, err: {}, cartes: {}, perso: [], jours: {}, epreuves: [], bilans: {}, sur: { oui: 0, total: 0 }, toiles: {}, atteints: {}, finies: {} };
+      test: null, chap: {}, q: {}, err: {}, cartes: {}, perso: [], jours: {}, epreuves: [], bilans: {}, sur: { oui: 0, total: 0 }, toiles: {}, atteints: {}, finies: {}, lect: {} };
   }
 
   /* Un jour libre ne reçoit pas de révision : elle glisse au lendemain, sans pénalité. */
@@ -317,6 +321,47 @@
     }
     return { reprise: false, fort: p, tour: t, der: der, blocs: L, report: Math.max(0, D.length - rev.length) };
   }
+  /* --- la lecture des cours complets ---
+     P : le plan des cours complets, { c43: { t: [[titre, minutes, questions], …] } }. La fiche ouvre le chapitre et lance ses révisions. Le cours complet se lit ensuite, une ou plusieurs parties par jour. Il ne bloque jamais la suite. */
+  function lecture(e, id) { return e.lect[id] || { l: [], s: {}, p: 0, d: '' }; }
+  function ouvreLecture(e, id) { return e.lect[id] = e.lect[id] || { l: [], s: {}, p: 0, d: '' }; }
+  function coursLu(e, P, id) { return !!P[id] && lecture(e, id).l.length >= P[id].t.length; }
+  function partieLue(e, P, id, i, j) { var x = ouvreLecture(e, id), h; if (x.l.indexOf(i) >= 0) return; x.l.push(i); x.d = j; travaille(e, j); h = hist(e, j); h.l = (h.l || 0) + P[id].t[i][1]; }
+  /* Les cours à lire : celui qui est commencé, puis les chapitres déjà ouverts, dans l'ordre. Quand il y en a trop, les plus fragiles d'abord. */
+  function aLire(e, C, P, enPlus) {
+    var L = C.filter(function (c) { return P[c.id] && (e.chap[c.id] || (enPlus || []).indexOf(c.id) >= 0 || lecture(e, c.id).l.length) && auProgramme(e, c) && !lecture(e, c.id).passe && !coursLu(e, P, c.id); });
+    var trop = L.length > R.lectureFile, vu = function (c) { return e.chap[c.id] ? e.chap[c.id].vu : '9999'; }, com = L.filter(function (c) { return lecture(e, c.id).l.length; }).sort(function (a, b) { return lecture(e, a.id).d < lecture(e, b.id).d ? 1 : -1; });
+    var att = L.filter(function (c) { return com.indexOf(c) < 0; }).sort(function (a, b) { return trop && e.chap[a.id] && e.chap[b.id] && cran(e, a.id) - cran(e, b.id) || (vu(a) < vu(b) ? -1 : vu(a) > vu(b) ? 1 : 0); });
+    return com.concat(att);
+  }
+  /* Une question à rédiger : juste du premier coup, elle ne revient pas. Ratée, elle revient, puis s'éteint après deux réussites. À moitié : une seule suffit. */
+  function noteRedigee(e, id, k, v, j) {
+    var x = ouvreLecture(e, id), s = x.s[k], prec = s && s.d === j ? s.avant : s ? { v: s.v, n: s.n, m: s.m, proch: s.proch } : null, du = !!(prec && prec.proch), n = v === 2 && du ? (prec.n || 0) + 1 : 0, m = v === 0 ? 2 : Math.max(v === 1 ? 1 : 0, du ? prec.m || 1 : 0);
+    x.s[k] = { v: v, d: j, n: n, m: m, avant: prec, proch: v < 2 ? ouvre(e, plus(j, R.repriseEcart[v])) : n < m ? ouvre(e, plus(j, R.repriseEcart[2])) : null };
+  }
+  function redigeesDues(e, C, P, j) {
+    var o = []; C.forEach(function (c) { if (!P[c.id] || !e.lect[c.id] || !auProgramme(e, c)) return; var S = e.lect[c.id].s; Object.keys(S).forEach(function (k) { var a = k.split('.'), t = P[c.id].t[+a[0]]; if (S[k].proch && S[k].proch <= j && t && +a[1] < t[2]) o.push([c.id + '/' + k, S[k]]); }); });
+    return o.sort(function (a, b) { return a[1].v - b[1].v || (a[1].proch < b[1].proch ? -1 : 1); }).map(function (x) { return x[0]; });
+  }
+  /* Complète la séance du jour : les questions à rédiger qui reviennent, puis la lecture, dans le temps qui reste. */
+  function avecLecture(e, C, P, j, s) {
+    if (!P || s.fini || s.reprise || s.examen || s.examens) return s;
+    /* Trop de cours complets attendent : on les lit avant d'ouvrir un chapitre de plus. Mieux vaut moins de chapitres, vraiment sus. Pas pendant un temps fort : la date commande. */
+    if (!s.fort && aLire(e, C, P).length >= R.lectureRetard) s.blocs = s.blocs.filter(function (b) { return b.t !== 'cours'; });
+    var h = e.jours[j] || {}, tot = s.blocs.reduce(function (a, b) { return a + b.min; }, 0), revise = s.fort && s.fort.type === 'revision';
+    var rd = redigeesDues(e, C, P, j).slice(0, Math.max(0, (s.fort ? R.reprises[2] : R.reprises[e.rythme] || R.reprises[1]) - (h.r || 0)));
+    if (rd.length) { var ou = s.blocs.findIndex(function (b) { return b.t === 'cours' || b.t === 'calcul'; }), br = { t: 'redigees', ids: rd, min: rd.length * R.minReprise }; if (ou < 0) s.blocs.push(br); else s.blocs.splice(ou, 0, br); tot += br.min; }
+    if (revise) return s;
+    var quota = Math.min(R.lectureSeance, (s.fort ? R.lectureAvance : R.lecture[e.rythme] || R.lecture[1]) - (h.l || 0)), place = Math.min(quota, (s.fort ? R.seanceMax[2] : R.seanceMax[e.rythme] || R.seanceMax[1]) - tot), D = Object.keys(e.lect).map(function (k) { return e.lect[k].d; }).sort().pop() || '';
+    var c = aLire(e, C, P, s.blocs.filter(function (b) { return b.t === 'cours'; }).map(function (b) { return b.id; }))[0];
+    if (!c || quota <= 0) return s;
+    var ouvert = Object.keys(e.chap).map(function (k) { return e.chap[k].vu; }).sort()[0], attend = D || ouvert, T = P[c.id].t, l = lecture(e, c.id).l, L = [], m = 0;
+    if (place < 5 && !(attend && ecart(attend, j) >= R.lectureAttente)) return s;
+    for (var i = 0; i < T.length && L.length < R.lectureParties; i++) if (l.indexOf(i) < 0) { if (L.length && m + T[i][1] > place) break; L.push(i); m += T[i][1]; }
+    if (L.length) s.blocs.push({ t: 'lecture', id: c.id, p: L, min: m });
+    return s;
+  }
+
   /* --- l'examen long --- */
   var EX_N = [20, 40, 60], EX_S = [60, 75, 90];   // nombre de questions, et secondes par question : elle met le format de sa fac
   /* Une note d'examen long ne se compare qu'à une autre : les deux formats se suivent à part. */
@@ -423,6 +468,7 @@
   /* Une date saisie à la main : une année à cinq chiffres ou une rentrée en 1927 ne passent pas. */
   function dateSure(x) { return jr(x) && x >= '2026-01-01' && x <= '2035-12-31' && jour(date(x)) === x; }
   function chapOk(c) { return obj(c) && jr(c.vu) && jr(c.proch) && typeof c.etape === 'number' && Array.isArray(c.h) && c.h.length > 0 && c.h.every(function (p) { return obj(p) && jr(p.d) && typeof p.s === 'number'; }); }
+  function lectOk(x) { return obj(x) && Array.isArray(x.l) && x.l.every(function (n) { return typeof n === 'number'; }) && obj(x.s) && Object.keys(x.s).every(function (k) { return obj(x.s[k]) && [0, 1, 2].indexOf(x.s[k].v) >= 0 && (!x.s[k].proch || jr(x.s[k].proch)); }); }
   function schOk(x) { return obj(x) && typeof x.n === 'number' && typeof x.sur === 'number' && jr(x.d); }
   function errOk(a) { return obj(a) && typeof a.id === 'string' && Array.isArray(a.dates) && jr(a.nee) && jr(a.proch); }
   /* Une sauvegarde presque bonne : on remet ce qui est illisible à sa valeur de départ, on garde tout le reste. Rend null si rien n'est récupérable. */
@@ -432,12 +478,12 @@
     function remet(k, ok) { if (!ok) { n[k] = N[k]; o++; } }
     function trie(m, ok) { Object.keys(m).forEach(function (k) { if (!ok(m[k], k)) { delete m[k]; o++; } }); }
     function filtre(k, ok) { var a = n[k].length; n[k] = n[k].filter(ok); o += a - n[k].length; }
-    ['chap', 'q', 'err', 'cartes', 'jours', 'bilans', 'toiles', 'sur', 'atteints', 'finies', 'mats', 'schemas', 'parc', 'forts', 'exam', 'calc'].forEach(function (k) { remet(k, obj(n[k])); });
+    ['chap', 'q', 'err', 'cartes', 'jours', 'bilans', 'toiles', 'sur', 'atteints', 'finies', 'mats', 'schemas', 'parc', 'forts', 'exam', 'calc', 'lect'].forEach(function (k) { remet(k, obj(n[k])); });
     ['libres', 'perso', 'epreuves', 'doutes'].forEach(function (k) { remet(k, Array.isArray(n[k])); });
     remet('cible', jr(n.cible)); remet('fin', /^\d\d:\d\d$/.test(n.fin)); remet('rythme', !!RYTHMES[n.rythme]); remet('fac', typeof n.fac === 'string'); remet('voix', typeof n.voix === 'number'); remet('prenom', typeof n.prenom === 'string'); remet('debut', n.debut === undefined || jr(n.debut)); remet('copie', n.copie === '' || jr(n.copie));
     remet('exam', EX_N.indexOf(n.exam.n) >= 0 && EX_S.indexOf(n.exam.s) >= 0);
     ['ex1', 'ex1f', 's2', 'ex2', 'ex2f'].forEach(function (k) { if (n.forts[k] && !jr(n.forts[k])) { n.forts[k] = ''; o++; } });
-    trie(n.mats, function (x) { return [0, 1, 2].indexOf(x) >= 0; }); trie(n.schemas, schOk); trie(n.q, obj); trie(n.cartes, obj); trie(n.chap, chapOk); trie(n.err, errOk); trie(n.jours, function (x, k) { return jr(k) && obj(x); });
+    trie(n.mats, function (x) { return [0, 1, 2].indexOf(x) >= 0; }); trie(n.schemas, schOk); trie(n.q, obj); trie(n.cartes, obj); trie(n.chap, chapOk); trie(n.lect, lectOk); trie(n.err, errOk); trie(n.jours, function (x, k) { return jr(k) && obj(x); });
     filtre('epreuves', function (x) { return obj(x) && jr(x.d) && typeof x.note === 'number'; }); filtre('perso', function (x) { return obj(x) && typeof x.id === 'string'; });
     filtre('doutes', function (x) { return obj(x) && typeof x.id === 'string' && typeof x.t === 'string'; }); n.doutes.forEach(function (x) { if (!jr(x.d)) { x.d = jour(); o++; } });
     if (n.test && !(obj(n.test) && jr(n.test.d) && obj(n.test.parChap) && obj(n.test.crans))) { n.test = null; o++; }
@@ -448,7 +494,7 @@
   function valide(d) {
     if (!obj(d) || d.v !== 1) return false;
     var n = Object.assign(neuf(), d);
-    if (![n.chap, n.q, n.err, n.cartes, n.jours, n.bilans, n.toiles, n.sur, n.atteints, n.finies].every(obj)) return false;
+    if (![n.chap, n.q, n.err, n.cartes, n.jours, n.bilans, n.toiles, n.sur, n.atteints, n.finies, n.lect].every(obj) || !Object.keys(n.lect).every(function (k) { return lectOk(n.lect[k]); })) return false;
     if (!(n.debut === undefined || jr(n.debut)) || !(n.copie === '' || jr(n.copie)) || !(n.prenom === undefined || typeof n.prenom === 'string') || !obj(n.schemas) || !Object.keys(n.schemas).every(function (k) { return schOk(n.schemas[k]); })) return false;
     if (!obj(n.mats) || !Object.keys(n.mats).every(function (k) { return [0, 1, 2].indexOf(n.mats[k]) >= 0; }) || !RYTHMES[n.rythme] || typeof n.fac !== 'string') return false;
     if (!Array.isArray(n.doutes) || !n.doutes.every(function (x) { return obj(x) && typeof x.id === 'string' && typeof x.t === 'string' && jr(x.d); }) || !obj(n.schemas) || !obj(n.parc) || typeof n.voix !== 'number') return false;
@@ -461,5 +507,5 @@
       (!n.test || (obj(n.test) && jr(n.test.d) && obj(n.test.parChap) && obj(n.test.crans)));
   }
 
-  G.M = { dansFort: dansFort, FORTS: FORTS, forts: forts, periode: periode, joursUtiles: joursUtiles, aDecouvrir: aDecouvrir, coursParJour: coursParJour, coursForts: coursForts, programmeFort: programmeFort, dernierExamen: dernierExamen, examenFinal: examenFinal, pourExamen: pourExamen, tour: tour, EX_N: EX_N, EX_S: EX_S, epreuves: epreuves, examenPret: examenPret, ecartExamen: ecartExamen, jourExamen: jourExamen, prochainExamen: prochainExamen, questionsExamen: questionsExamen, tailleExamen: tailleExamen, examenMin: examenMin, FACS: FACS, RYTHMES: RYTHMES, rythme: rythme, semestre: semestre, auProgramme: auProgramme, programme: programme, socle: socle, prochainsCours: prochainsCours, mat: mat, matieres: matieres, testee: testee, commencee: commencee, noteTest: noteTest, R: R, CRANS: CRANS, jour: jour, date: date, plus: plus, ecart: ecart, lundi: lundi, dit: dit, ditLong: ditLong, neuf: neuf, ouvre: ouvre, index: index, points: points, fautes: fautes, repond: repond, texteErreur: texteErreur, actives: actives, eteintes: eteintes, urgence: urgence, apprend: apprend, revise: revise, nomEtape: nomEtape, cran: cran, crans: crans, aConfirmer: aConfirmer, suite: suite, dues: dues, errDues: errDues, cartesDues: cartesDues, carteJugee: carteJugee, seance: seance, prochainCours: prochainCours, questionsRevision: questionsRevision, questionsCours: questionsCours, pointsFaibles: pointsFaibles, questionsEpreuve: questionsEpreuve, melange: melange, vus: vus, semaine: semaine, semainesTenues: semainesTenues, jalons: jalons, noteToile: noteToile, toileAvant: toileAvant, travaille: travaille, hist: hist, objectif: objectif, nbQuestions: nbQuestions, valide: valide, repare: repare, dateSure: dateSure, enExamens: enExamens, sorties: sorties };
+  G.M = { lecture: lecture, ouvreLecture: ouvreLecture, coursLu: coursLu, partieLue: partieLue, aLire: aLire, noteRedigee: noteRedigee, redigeesDues: redigeesDues, avecLecture: avecLecture, dansFort: dansFort, FORTS: FORTS, forts: forts, periode: periode, joursUtiles: joursUtiles, aDecouvrir: aDecouvrir, coursParJour: coursParJour, coursForts: coursForts, programmeFort: programmeFort, dernierExamen: dernierExamen, examenFinal: examenFinal, pourExamen: pourExamen, tour: tour, EX_N: EX_N, EX_S: EX_S, epreuves: epreuves, examenPret: examenPret, ecartExamen: ecartExamen, jourExamen: jourExamen, prochainExamen: prochainExamen, questionsExamen: questionsExamen, tailleExamen: tailleExamen, examenMin: examenMin, FACS: FACS, RYTHMES: RYTHMES, rythme: rythme, semestre: semestre, auProgramme: auProgramme, programme: programme, socle: socle, prochainsCours: prochainsCours, mat: mat, matieres: matieres, testee: testee, commencee: commencee, noteTest: noteTest, R: R, CRANS: CRANS, jour: jour, date: date, plus: plus, ecart: ecart, lundi: lundi, dit: dit, ditLong: ditLong, neuf: neuf, ouvre: ouvre, index: index, points: points, fautes: fautes, repond: repond, texteErreur: texteErreur, actives: actives, eteintes: eteintes, urgence: urgence, apprend: apprend, revise: revise, nomEtape: nomEtape, cran: cran, crans: crans, aConfirmer: aConfirmer, suite: suite, dues: dues, errDues: errDues, cartesDues: cartesDues, carteJugee: carteJugee, seance: seance, prochainCours: prochainCours, questionsRevision: questionsRevision, questionsCours: questionsCours, pointsFaibles: pointsFaibles, questionsEpreuve: questionsEpreuve, melange: melange, vus: vus, semaine: semaine, semainesTenues: semainesTenues, jalons: jalons, noteToile: noteToile, toileAvant: toileAvant, travaille: travaille, hist: hist, objectif: objectif, nbQuestions: nbQuestions, valide: valide, repare: repare, dateSure: dateSure, enExamens: enExamens, sorties: sorties };
 })(typeof window !== 'undefined' ? window : globalThis);
