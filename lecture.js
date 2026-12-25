@@ -15,7 +15,7 @@
   L.tab = function (e, r, l) { var c = e.length; return '<div class="tabcours c' + c + '"><table><thead><tr>' + e.map(function (x) { return '<th scope="col">' + x + '</th>'; }).join('') + '</tr></thead><tbody>' + r.map(function (y) { return '<tr>' + y.map(function (x, i) { return i ? '<td data-l="' + e[i].replace(/<[^>]+>|"/g, '') + '">' + x + '</td>' : '<th scope="row">' + x + '</th>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>' + (l ? '<p class="legendetab">' + l + '</p>' : '<p class="legendetab"></p>'); };
   /* [[mot]] : définition ; ==texte== : surligné ; un nombre ne se sépare jamais de son unité */
   function forme(s) {
-    return s.replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, function (m, t, k) { k = k || t; return MOTS[k] ? '<button type="button" class="mot" data-mot="' + k + '">' + t + '</button>' : t; }).replace(/==([^=]+)==/g, '<mark>$1</mark>')
+    return s.replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, function (m, t, k) { k = k || t; return MOTS[k] ? '<span role="button" tabindex="0" class="mot" data-mot="' + k + '">' + t + '</span>' : t; }).replace(/==([^=]+)==/g, '<mark>$1</mark>')
       .replace(/(\d) (mL\/min|mL\/L|mL|L\/min|L\b|mV|mmHg|ms|m\/s|mm|cm|grammes|s\b|mol\/L|secondes?|minutes?|par minute|petits? carreaux|grands? carreaux)/g, '$1\u00a0$2').replace(/ (÷|×|=|−) /g, '\u00a0$1 ');
   }
   /* Le plan (cours/plan.js) dit quels cours existent, leurs parties et leurs minutes. Un cours n'est chargé que lorsqu'on l'ouvre. */
@@ -66,6 +66,8 @@
     l.addEventListener('click', function (ev) { var m = ev.target.closest('.mot'), s2 = ev.target.closest('[data-s]');
       if (s2) { var q = l.querySelector('#s' + s2.getAttribute('data-s')); if (q) q.scrollIntoView({ block: 'start' }); return; }
       if (m) { var x = MOTS[m.getAttribute('data-mot')]; def.innerHTML = '<p><b>' + x[0] + '.</b> ' + x[1] + '</p><button type="button" class="lien">Fermer</button>'; def.hidden = false; } else if (!def.hidden) def.hidden = true; });
+    /* Un vrai bouton se coupe mal en fin de ligne (« l’ / électromyogramme ») : un mot touchable est un texte, avec le clavier en plus. */
+    l.addEventListener('keydown', function (ev) { if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.classList.contains('mot')) { ev.preventDefault(); ev.target.click(); } });
     marqueMots(l.querySelector('.texte')); LIO.poseFigures(l); l.addEventListener('toggle', function (ev) { if (ev.target.open && ev.target.querySelector('[data-fig]')) LIO.poseFigures(l); }, true);
     var rep = LIO.reprise; LIO.reprise = null; if (/^q\d+$/.test(ancre || '')) { var qu = l.querySelectorAll('.rappel')[+ancre.slice(1)]; if (qu) setTimeout(function () { G.scrollTo(0, qu.getBoundingClientRect().top + G.scrollY - 24); }, 60); } else if (rep) setTimeout(function () { var b = l.querySelector('.texte').children[rep[0]]; if (b) G.scrollTo(0, b.getBoundingClientRect().top + G.scrollY + Math.min(rep[1], b.offsetHeight)); }, 60);
   }
@@ -73,7 +75,7 @@
   function marqueMots(z) {
     var deja = {}; [].forEach.call(z.querySelectorAll('.mot'), function (b) { deja[b.getAttribute('data-mot')] = 1; });
     var cles = Object.keys(MOTS).filter(function (k) { return MOTS[k][2]; }), marche = document.createTreeWalker(z, NodeFilter.SHOW_TEXT, null), L = [], n; while ((n = marche.nextNode())) { var p = n.parentNode; if (p.closest('p, li') && !p.closest('.mot, summary, h3, h4, table, figure, .attendus, .bilanq, button')) L.push(n); }
-    cles.forEach(function (k) { if (deja[k]) return; var re = new RegExp('(^|[^A-Za-zÀ-ÿœŒ])(' + MOTS[k][2] + ')(?![A-Za-zÀ-ÿœŒ])'); for (var i = 0; i < L.length; i++) { var m = re.exec(L[i].nodeValue); if (!m) continue; var d = m.index + m[1].length, reste = L[i].splitText(d); reste.splitText(m[2].length); var b = document.createElement('button'); b.type = 'button'; b.className = 'mot'; b.setAttribute('data-mot', k); reste.parentNode.replaceChild(b, reste); b.appendChild(reste); L.splice(i + 1, 0, b.nextSibling); break; } });
+    cles.forEach(function (k) { if (deja[k]) return; var re = new RegExp('(^|[^A-Za-zÀ-ÿœŒ])(' + MOTS[k][2] + ')(?![A-Za-zÀ-ÿœŒ])'); for (var i = 0; i < L.length; i++) { var m = re.exec(L[i].nodeValue); if (!m) continue; var d = m.index + m[1].length, reste = L[i].splitText(d); reste.splitText(m[2].length); var b = document.createElement('span'); b.setAttribute('role', 'button'); b.tabIndex = 0; b.className = 'mot'; b.setAttribute('data-mot', k); reste.parentNode.replaceChild(b, reste); b.appendChild(reste); L.splice(i + 1, 0, b.nextSibling); break; } });
   }
   var att, tps; G.addEventListener('resize', function () { clearTimeout(att); att = setTimeout(function () { var l = document.querySelector('.livre'); if (l) LIO.poseFigures(l); }, 180); });
   G.addEventListener('scroll', function () { if (tps) return; tps = setTimeout(function () { tps = 0; var m = /^#cours\/(c\d+)\/(\d+)/.exec(location.hash), z = document.querySelector('.livre .texte'); if (!m || !z) return; var B = z.children, i = 0; while (i < B.length - 1 && B[i + 1].getBoundingClientRect().top <= 40) i++; place(m[1], { p: +m[2], y: G.scrollY < 60 ? null : [i, Math.max(0, Math.round(-B[i].getBoundingClientRect().top))] }); }, 700); }, { passive: true });
