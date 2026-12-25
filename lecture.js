@@ -32,7 +32,7 @@
   function garde(ids, fait) {
     if (!('serviceWorker' in navigator) || !navigator.serviceWorker.controller || !/^https?:$/.test(location.protocol)) return fait && fait(false);
     var U = []; ids.forEach(function (id) { if (plan()[id]) U = U.concat(adresses(id), plan()[id].i.map(function (n) { return LIO.dessin.img(n); })); }); var n = 0, ok = true;
-    if (!U.length) return fait && fait(true); (function suite() { var u = U.splice(0, 4); if (!u.length) return fait && fait(ok); Promise.all(u.map(function (x) { return fetch(x).then(function (r) { if (!r.ok) ok = false; }); })).then(suite, function () { if (fait) fait(false); }); })();
+    if (!U.length) return fait && fait(true); (function suite() { var u = U.splice(0, 4); if (!u.length) return fait && fait(ok); Promise.all(u.map(function (x) { return fetch(x).then(function (r) { if (!r.ok) ok = false; return r.arrayBuffer(); }); /* lire jusqu'au bout : une réponse laissée ouverte retient l'ancien service worker, et la version suivante attend */ })).then(suite, function () { if (fait) fait(false); }); })();
   }
   function poids(ids) { return ids.reduce(function (a, id) { return a + plan()[id].o; }, 0) + ids.reduce(function (L, id) { plan()[id].i.forEach(function (n) { if (L.indexOf(n) < 0) L.push(n); }); return L; }, []).reduce(function (a, n) { return a + LIO.coursImg[n][1]; }, 0); }
   /* Une question à rédiger, sortie de sa partie : son énoncé et son corrigé. */
@@ -41,8 +41,9 @@
   LIO.lecture = { a: function (id) { return !!plan()[id]; }, minutes: minutes, charge: charge, garde: garde, poids: poids, question: question,
     page: function (id, n, api, ancre) {
       o = api; h = o.h; var ch = o.chap(id); if (!ch || !plan()[id]) return location.replace('#chapitres');
+      if (!LIO.cours[id]) setTimeout(function () { if (!LIO.cours[id] && !location.hash.indexOf('#cours/' + id) && !document.querySelector('.panne')) o.affiche('<div class="etroit"><p>Le cours s’ouvre…</p></div>'); }, 400);
       charge(id, function () { if (location.hash.indexOf('#cours/' + id)) return; var c = LIO.cours[id]; n = parseInt(n, 10); if (n >= 1 && n <= c.parties.length) partie(c, ch, n, ancre); else entree(c, ch); garde([id]); },
-        function () { if (location.hash.indexOf('#cours/' + id)) return; o.affiche('<div class="etroit"><h1>Ce cours ne s’ouvre pas.</h1><p>Il n’est pas encore gardé sur cet appareil. Vérifie ta connexion, puis réessaie. En attendant, la fiche du chapitre s’ouvre toujours.</p><div class="actions"><a class="btn" href="#chapitre/' + id + '">Ouvrir la fiche</a></div></div>'); }); } };
+        function () { if (location.hash.indexOf('#cours/' + id)) return; o.affiche('<div class="etroit panne"><h1>Ce cours ne s’ouvre pas.</h1><p>Il n’est pas encore gardé sur cet appareil. Vérifie ta connexion, puis réessaie. En attendant, la fiche du chapitre s’ouvre toujours.</p><div class="actions"><a class="btn" href="#chapitre/' + id + '">Ouvrir la fiche</a></div></div>'); }); } };
   function sansBal(s) { return s.replace(/<span>.*?<\/span>/, '').replace(/<[^>]+>/g, ''); }
   function questions(p) { return (p.h.match(/<details class="rappel"><summary>.*?<\/summary>/g) || []).map(sansBal); }
   function entree(c, ch) {

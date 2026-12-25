@@ -68,7 +68,7 @@
     s += T(0, 14, o.y.nom, { t: 13.5, g: 700 }) + T(g + l, hh - 6, o.x.nom, { a: 'end', t: 13.5, g: 700 }); el.innerHTML = '<div style="max-width:' + w + 'px;margin:0 auto">' + svg(w, hh, s, o.nom) + '</div>';
   } }; }
   /* Des barres horizontales, à l'échelle. L : [[nom, valeur, texte de la valeur, couleur], …]. */
-  function barres(o) { return { trace: function (el) { var m = o.max || Math.max.apply(null, o.L.map(function (x) { return x[1]; })); el.innerHTML = '<dl class="barres" role="group" aria-label="' + o.nom + '">' + o.L.map(function (x) { return '<div><dt>' + x[0] + '</dt><dd><i style="width:' + Math.max(.6, 100 * x[1] / m) + '%;background:' + (x[3] || C.stylo) + '"></i><b>' + x[2] + '</b></dd></div>'; }).join('') + '</dl>'; } }; }
+  function barres(o) { return { trace: function (el) { var m = o.max || Math.max.apply(null, o.L.map(function (x) { return x[1]; })); el.innerHTML = '<dl class="barres" role="group" aria-label="' + o.nom + '">' + o.L.map(function (x) { return '<div><dt>' + x[0] + '</dt><dd><i style="width:calc((100% - 96px) * ' + Math.max(.006, x[1] / m) + ');background:' + (x[3] || C.stylo) + '"></i><b>' + x[2] + '</b></dd></div>'; }).join('') + '</dl>'; } }; }
   /* Plusieurs planches ou schémas au choix, un bouton par vue. V : [[nom du bouton, figure], …]. */
   function vues(o) { var cle = 'v' + ++NUM; return { type: o.V.some(function (v) { return v[1].type === 'planche'; }) ? 'planche' : '', trace: function (el, w) {
     el.innerHTML = '<div class="chips" role="group" aria-label="Choisir la vue">' + o.V.map(function (v, i) { return '<button type="button" class="chip" data-vue="' + i + '">' + v[0] + '</button>'; }).join('') + '</div><div class="vue"></div>';
